@@ -24,28 +24,21 @@
     snowBtn.title = reduce.matches ? 'Snow is off because your device asks for reduced motion' : (on ? 'Pause snow' : 'Play snow');
   }
 
-  /* Continuous OKLab scroll-gradient atmosphere. */
-  const TONE_PALETTE = {
+  /* Smooth two-color sunrise/sunset OKLab scroll gradient (0% -> 100%),
+     harmonized with the sidebar honeycomb lattice (cool alpine twilight blue -> warm dusk rosewood),
+     stationary horizon glows, locked at start under reduced motion. */
+  const GRADIENT_ARC = {
     dark: {
-      opening:   { bg: [13, 11, 18], w1: [110, 58, 50, 0, 120, 188, 236, 0.07, 70], w2: [85, 62, 88, 100, 120, 188, 236, 0.00, 72] },
-      night:     { bg: [10, 21, 37], w1: [115, 68, 18, 0,  58, 140, 224, 0.16, 68], w2: [85, 65, 88, 100,  38,  88, 168, 0.12, 72] },
-      tension:   { bg: [28, 16, 40], w1: [115, 68, 22, 0, 158,  86, 214, 0.16, 68], w2: [85, 62, 86, 100, 206,  58, 136, 0.11, 72] },
-      crest:     { bg: [37, 16, 31], w1: [115, 70, 50, 0, 214,  56, 138, 0.16, 68], w2: [88, 64, 82, 100, 150,  76, 204, 0.12, 72] },
-      stillness: { bg: [13, 26, 30], w1: [115, 68, 50, 0, 104, 190, 202, 0.10, 68], w2: [85, 62, 18, 100, 148, 204, 218, 0.08, 72] }
+      start: { bg: [11, 19, 32],    w1: [120, 62, 50, 0, 108, 184, 232, 0.09, 72], w2: [92, 54, 88, 100,  84, 144, 206, 0.04, 74] },
+      end:   { bg: [34, 16, 29],    w1: [120, 62, 50, 0, 216,  46, 140, 0.11, 72], w2: [92, 54, 88, 100, 186,  58, 144, 0.06, 74] }
     },
     paper: {
-      opening:   { bg: [245, 242, 235], w1: [110, 58, 50, 0, 214, 198, 170, 0.10, 70], w2: [85, 62, 88, 100, 214, 198, 170, 0.00, 72] },
-      night:     { bg: [227, 234, 244], w1: [115, 68, 18, 0,  52,  98, 168, 0.11, 68], w2: [85, 64, 88, 100,  42,  82, 148, 0.08, 72] },
-      tension:   { bg: [237, 227, 243], w1: [115, 68, 22, 0, 118,  62, 164, 0.09, 68], w2: [85, 62, 86, 100, 158,   0,  89, 0.07, 72] },
-      crest:     { bg: [245, 226, 234], w1: [115, 70, 50, 0, 172,  22,  98, 0.09, 68], w2: [88, 62, 82, 100, 118,  62, 164, 0.07, 72] },
-      stillness: { bg: [229, 240, 236], w1: [115, 68, 50, 0,  42, 126, 118, 0.11, 68], w2: [85, 60, 18, 100,  42, 102, 138, 0.07, 72] }
+      start: { bg: [237, 241, 245], w1: [120, 62, 50, 0,  29,  94, 134, 0.06, 72], w2: [92, 54, 88, 100,  56, 108, 154, 0.03, 74] },
+      end:   { bg: [248, 236, 240], w1: [120, 62, 50, 0, 196,  18, 114, 0.07, 72], w2: [92, 54, 88, 100, 164,  34, 104, 0.04, 74] }
     },
     light: {
-      opening:   { bg: [250, 249, 252], w1: [110, 58, 50, 0, 190, 204, 232, 0.08, 70], w2: [85, 62, 88, 100, 190, 204, 232, 0.00, 72] },
-      night:     { bg: [231, 240, 250], w1: [115, 68, 18, 0,  42,  96, 196, 0.11, 68], w2: [85, 64, 88, 100,  42,  84, 166, 0.08, 72] },
-      tension:   { bg: [240, 233, 249], w1: [115, 68, 22, 0, 110,  60, 174, 0.10, 68], w2: [85, 62, 86, 100, 158,   0,  89, 0.07, 72] },
-      crest:     { bg: [249, 231, 241], w1: [115, 70, 50, 0, 178,  18, 100, 0.10, 68], w2: [88, 62, 82, 100, 110,  60, 174, 0.07, 72] },
-      stillness: { bg: [233, 244, 242], w1: [115, 68, 50, 0,  38, 132, 128, 0.10, 68], w2: [85, 60, 18, 100,  42, 110, 148, 0.07, 72] }
+      start: { bg: [241, 246, 252], w1: [120, 62, 50, 0,  29,  94, 134, 0.06, 72], w2: [92, 54, 88, 100,  56, 108, 154, 0.03, 74] },
+      end:   { bg: [252, 239, 246], w1: [120, 62, 50, 0, 196,  18, 114, 0.07, 72], w2: [92, 54, 88, 100, 164,  34, 104, 0.04, 74] }
     }
   };
   const s2l = v => { const c = v / 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
@@ -74,12 +67,12 @@
     return [lerpN(a[0], b[0], t), lerpN(a[1], b[1], t), lerpN(a[2], b[2], t), lerpN(a[3], b[3], t), c[0], c[1], c[2], lerpN(a[7], b[7], t), lerpN(a[8], b[8], t)];
   };
   const fmtWash = (w1, w2) => {
-    const mk = w => `radial-gradient(${Math.round(w[0])}% ${Math.round(w[1])}% at ${Math.round(w[2])}% ${Math.round(w[3])}%,rgba(${Math.round(w[4])},${Math.round(w[5])},${Math.round(w[6])},${w[7].toFixed(2)}),transparent ${Math.round(w[8])}%)`;
+    const mk = w => `radial-gradient(${Math.round(w[0])}% ${Math.round(w[1])}% at ${Math.round(w[2])}% ${Math.round(w[3])}%,rgba(${Math.round(w[4])},${Math.round(w[5])},${Math.round(w[6])},${w[7].toFixed(3)}),transparent ${Math.round(w[8])}%)`;
     return w2[7] > .005 ? mk(w1) + ',' + mk(w2) : mk(w1);
   };
 
   /* Cached scroll geometry: zero getBoundingClientRect / scrollHeight reads inside hot scroll ticks. */
-  const cache = { dirty: true, sh: 0, ih: 0, rawMax: 0, max: 1, tonePts: [], wxPts: [], secPts: [] };
+  const cache = { dirty: true, sh: 0, ih: 0, rawMax: 0, max: 1, wxPts: [], secPts: [] };
   const toneMemo = { key: '', bg: '', wash: '', mood: '' };
   function invalidateCache() { cache.dirty = true; }
   function ensureCache() {
@@ -87,37 +80,22 @@
     const sh = se.scrollHeight, ih = innerHeight;
     if (!cache.dirty && cache.sh === sh && cache.ih === ih) return cache;
     const sy = scrollY, rawMax = Math.max(0, sh - ih), max = Math.max(1, rawMax), probe = ih * .34;
-    const tEls = $$('[data-tone-beat]'), tonePts = [];
-    for (let i = 0; i < tEls.length; i++) {
-      const el = tEls[i], rawY = el.getBoundingClientRect().top + sy - probe;
-      let y = i === 0 ? 0 : Math.max(tonePts[i - 1].y + 1, Math.min(max - (tEls.length - 1 - i), rawY));
-      if (i === tEls.length - 1 && i > 0) y = Math.max(tonePts[i - 1].y + 1, Math.min(max, rawY));
-      tonePts.push({ y, tone: el.dataset.toneBeat || 'opening' });
-    }
     const wxPts = $$('[data-story-weather]').map(el => ({ triggerY: el.getBoundingClientRect().top + sy - probe, mood: el.dataset.storyWeather || 'calm' }));
     const secPts = $$('main section[data-name]').map(el => ({ top: el.getBoundingClientRect().top + sy, name: el.dataset.name }));
-    Object.assign(cache, { dirty: false, sh, ih, rawMax, max, tonePts, wxPts, secPts });
+    Object.assign(cache, { dirty: false, sh, ih, rawMax, max, wxPts, secPts });
     return cache;
   }
 
   function syncTone(force) {
     const sc = ensureCache();
-    const th = TONE_PALETTE[R.dataset.theme] ? R.dataset.theme : 'dark';
-    const pal = TONE_PALETTE[th], pts = sc.tonePts, sy = scrollY;
-    let st = pal.opening, nearest = 'opening';
-    if (pts.length >= 2) {
-      let idx = 0, u = 0;
-      if (sy <= pts[0].y) { idx = 0; u = 0; }
-      else if (sy >= pts[pts.length - 1].y) { idx = pts.length - 2; u = 1; }
-      else {
-        for (let i = 0; i < pts.length - 1; i++) {
-          if (sy >= pts[i].y && sy <= pts[i + 1].y) { idx = i; u = (sy - pts[i].y) / Math.max(1, pts[i + 1].y - pts[i].y); break; }
-        }
-      }
-      const a = pal[pts[idx].tone] || pal.opening, b = pal[pts[idx + 1].tone] || pal.opening;
-      st = u <= 0 ? a : u >= 1 ? b : { bg: lerpRgb(a.bg, b.bg, u), w1: lerpWash(a.w1, b.w1, u), w2: lerpWash(a.w2, b.w2, u) };
-      nearest = u < .5 ? pts[idx].tone : pts[idx + 1].tone;
-    }
+    const th = GRADIENT_ARC[R.dataset.theme] ? R.dataset.theme : 'dark';
+    const arc = GRADIENT_ARC[th], sy = scrollY;
+    const u = reduce.matches ? 0 : (sc.rawMax > 0 ? Math.max(0, Math.min(1, sy / sc.rawMax)) : 0);
+    const st = u <= 0 ? arc.start : u >= 1 ? arc.end : {
+      bg: lerpRgb(arc.start.bg, arc.end.bg, u),
+      w1: lerpWash(arc.start.w1, arc.end.w1, u),
+      w2: lerpWash(arc.start.w2, arc.end.w2, u)
+    };
     const bgCss = `rgb(${Math.round(st.bg[0])}, ${Math.round(st.bg[1])}, ${Math.round(st.bg[2])})`;
     const washCss = fmtWash(st.w1, st.w2);
     const key = th + '|' + bgCss + '|' + washCss;
@@ -127,14 +105,18 @@
         toneMemo.bg = bgCss;
         R.style.backgroundColor = bgCss;
         document.body.style.backgroundColor = bgCss;
+        if (wb && wb !== R) wb.style.backgroundColor = bgCss;
+        if (pane && pane !== document.body) pane.style.backgroundColor = bgCss;
         if (meta) meta.content = bgCss;
       }
       if (veil && (force || toneMemo.wash !== washCss)) {
         toneMemo.wash = washCss;
         veil.style.backgroundImage = washCss;
       }
-      if (pane.dataset.tone !== nearest) pane.dataset.tone = nearest;
+      const phase = u < .5 ? 'dawn' : 'dusk';
+      if (pane.dataset.tone !== phase) pane.dataset.tone = phase;
     }
+    pane.dataset.gradU = u.toFixed(3);
     if (snow && sc.wxPts.length && typeof snow.setMood === 'function') {
       let mood = sc.wxPts[0].mood;
       for (let i = 0; i < sc.wxPts.length; i++) if (sc.wxPts[i].triggerY <= sy) mood = sc.wxPts[i].mood;

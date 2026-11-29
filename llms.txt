@@ -1,17 +1,18 @@
 # Snowfield
 
-> Snowfield LLC is an applied AI studio based in Indianapolis, Indiana. Its first trade offer is a job intake build for owner-run plumbing and sewer shops.
+> Snowfield LLC is an applied AI studio based in Indianapolis, Indiana, founded by Jordan Masopust. Snowfield builds applied AI workflows, operational knowledge systems, and front-office intake and follow-up for technical and commercial service operations (including commercial electrical, specialty lighting, and high-ticket technical service teams), inside accounts the client already owns.
 
-## What the build includes
-- After-hours and overflow call intake on the shop's existing phone number and website form; urgent calls go to one on-call alert path the owner chooses, and estimate requests arrive as short job sheets.
-- Consent-based follow-up on large quotes (sewer line, water heater, repipe): up to four messages over 14 days, stopping on a reply or opt-out.
-- A one-page talk track for the sewer replacement conversation and a live 30-minute crew walkthrough.
+## What we build
+- Applied AI workflows & front-office intake: custom Claude, Gemini, or OpenAI workflows on the client's existing phone line, email, and web forms; urgent inquiries alert one chosen on-call lead, and open proposals receive up to four consent-based follow-ups over 14 days, stopping immediately on reply or opt-out.
+- Operational knowledge systems: audited playbooks, procedures, and quote rules structured into a grounded reference layer with clear refusal rules when a source is silent or requires a licensed estimator or engineer.
+- Team enablement & handoff guides: plain-English documentation, role-based onboarding materials, and a live 30-minute walkthrough so internal operators can run and adjust the workflows after handoff.
 
 ## Terms
-- Built inside accounts the shop owns; the shop keeps the accounts, number and records.
-- One-time setup fee and optional monthly care that starts only after written go-live approval. Pricing is worked out on a 15-minute intake review call with the shop's own numbers.
-- No guaranteed calls, jobs or revenue.
+- Built inside accounts the client owns; the client keeps the accounts, prompts, documentation, and records.
+- One flat, one-time setup fee confirmed in writing before the build, plus optional monthly care that starts only after written go-live approval. Direct software, phone, and usage costs stay in the client's name.
+- No outbound texts without documented written consent; no guaranteed call volume, jobs, or revenue.
 
 ## Contact
+- Website: https://snowfieldhq.github.io/
 - Email: jordan.masopust@gmail.com
 - LinkedIn: https://www.linkedin.com/company/snowfieldhq/
