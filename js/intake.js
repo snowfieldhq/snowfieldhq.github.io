@@ -59,7 +59,7 @@
       if (u < .78) at(STAGE[0] + (WAY[0] - STAGE[0]) * l1, STAGE[1] + (WAY[1] - STAGE[1]) * l1);
       else at(WAY[0] + (jx - WAY[0]) * l2, WAY[1] + (jy - WAY[1]) * l2);
       job.style.opacity = 1; ring.style.opacity = 0; next.style.opacity = 0;
-      say(u < .5 ? 'The details get checked against your shop rules.' : 'Anything missing goes to your estimator, not a guess.');
+      say(u < .5 ? 'The answers get checked against your agreed checklist.' : 'Anything missing goes to your estimator, not a guess.');
     } else {
       const u = seg(p, .67, 1); step(2); turnedPink = true;
       at(jx, jy); form(0, 0, 1); job.style.opacity = 1; pulse.style.opacity = 0;

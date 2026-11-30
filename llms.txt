@@ -1,17 +1,21 @@
 # Snowfield
 
-> Snowfield LLC is a small company in Indianapolis, Indiana, founded and run by Jordan Masopust. Snowfield helps plumbing, electrical, and heating and cooling (HVAC) shops answer missed calls, follow up on estimates, and keep their shop rules in one searchable handbook. Everything is set up inside the phone, email, and software accounts the shop already owns.
+> Snowfield LLC is a small company in Indianapolis, Indiana, founded and run by Jordan Masopust. Snowfield sets up after-hours missed-call and web-form answering for independent electrical contractors in Indiana. The setup runs in accounts the shop owns. Before a shop decides, Jordan lists any new accounts, upgrades, phone-company texting registration, and monthly charges.
 
-## What Snowfield sets up
-- Missed calls and web forms: when nobody picks up, an automated line asks callers the shop's questions (what's wrong, the job address, how soon they need help). The website form collects job details too. The office gets the details in writing by text and email. For an emergency, the on-call person gets an alert, and if a message fails the details are saved and the message is retried. The shop's phone number stays the same and the office still books every job.
-- Estimate follow-up: customers who agree in writing can receive up to four reminders over 14 days. Reminders stop at their first reply. The office handles estimates without that permission.
-- A searchable shop handbook: pricing rules, install standards, and troubleshooting notes gathered into one handbook the office can ask questions of. Each answer shows the page it came from. If a detail is missing, the question goes to the estimator or lead tech instead of a guessed price. No price goes to a customer until a person approves it.
-- Showing the office how it works: a plain how-to guide, a short checklist for each role, and a 30-minute walkthrough.
+## Core setup
+- Missed calls and web forms: during the after-hours schedule the shop approves, unanswered calls go to an automated line that asks the shop's agreed questions (what's wrong, the job address, how soon the caller needs an electrician). If the caller asks to receive texts about the job, the line sends a link for a panel or job photo. The website form collects job details too. The office gets the details by text and email. For an emergency, the on-call person gets an alert. Detected message failures are saved for retry. The shop's written plan states which failures can be detected and retried, how backup alerts work, and what happens if the phone or texting carrier has an outage. The shop's phone number stays the same and the office still books every job.
+- Office training: a plain how-to guide, a short checklist for each person, and a 30-minute walkthrough.
+
+## Optional additions (quoted separately)
+- Estimate follow-up: estimate reminders start only after the customer gives written permission, and stop on their first reply. Up to four reminders go out over 14 days. The office handles estimates without that permission.
+- Searchable shop handbook: pricing rules, install standards, and checklists gathered into one handbook the office can ask questions of. Each answer shows the page it came from. If a detail is missing, the question goes to the estimator or lead tech instead of a guessed price. No price goes to a customer until a person approves it.
 
 ## Terms
-- Set up inside accounts the shop owns; the shop keeps the accounts, the setup, its documents, and every record.
-- One flat setup fee, agreed in writing before work starts. Optional monthly help starts only after the shop gives the OK in writing. Phone and software bills stay in the shop's name.
-- No follow-up text or email without the customer's written OK. No promise of more calls, jobs, or revenue.
+- The setup runs in accounts the shop owns; phone and software bills stay in the shop's name, and the shop keeps every account, document, and record.
+- One flat setup fee, agreed in writing before work starts. Customer calls get forwarded only during the schedule the shop approves, after the office tests the setup and gives written go-live approval.
+- Optional monthly help starts only after written go-live approval. It covers a regular check and one change of up to 30 minutes a month. Bigger changes get a quote first.
+- Job-detail texts go only to callers who ask for them. Estimate reminders start only after the customer gives written permission, and stop on their first reply.
+- No promise of more calls, jobs, or revenue.
 
 ## Contact
 - Website: https://snowfieldhq.github.io/
