@@ -12,19 +12,19 @@
   const pctToLevel = p => p <= 0 ? 'off' : p < 38 ? 'quiet' : p < 63 ? 'flurry' : p < 88 ? 'heavy' : 'blizzard';
   const pctName = p => p <= 0 ? 'Off' : p < 38 ? 'Quiet' : p < 63 ? 'Flurry' : p < 88 ? 'Heavy' : 'Blizzard';
   const LEVEL_DESC = {
-    off: 'Snow and ambient motion are paused.',
-    quiet: 'Quiet: light, sparse hexagonal snowfall.',
-    flurry: 'Soft Flurry: subtle hexagonal snowfall, masked behind text for contrast.',
-    heavy: 'Heavy: fuller multi-depth hexagonal snow with gentle alpine drift.',
-    blizzard: 'Blizzard: dense three-depth snowfall, contrast-masked behind reading text.'
+    off: 'Snow and motion are off.',
+    quiet: 'Quiet: a little light snow.',
+    flurry: 'Flurry: soft snow that stays behind the words.',
+    heavy: 'Heavy: fuller snow with a gentle drift.',
+    blizzard: 'Blizzard: lots of snow, still kept behind the words.'
   };
   const SKY_DESC = {
-    calm: 'Calm drift restored.',
-    gust: 'Alpine wind gust sweeping across the sky.',
-    storm: 'Brief winter squall with edge mist and lattice lightning.',
-    lightning: 'Lattice lightning flash and crisp light-pass sweep.',
-    crystal: 'Prism crystal gliding across the canvas.',
-    angel: 'R1301 Snow Angel gliding across the canvas.'
+    calm: 'Back to calm.',
+    gust: 'A gust of wind blows across.',
+    storm: 'A short snow squall with a flash of light.',
+    lightning: 'A quick flash of lightning.',
+    crystal: 'A snow crystal drifts across the page.',
+    angel: 'A snow angel drifts across the page.'
   };
 
   const surfBtn = $('#surface'), snowBtn = $('#snow'), meta = document.querySelector('meta[name=theme-color]');
@@ -176,7 +176,7 @@
     const th = NAMES[R.dataset.theme] ? R.dataset.theme : 'dark';
     const n = NAMES[th];
     surfBtn.querySelector('.lbl').textContent = n;
-    surfBtn.setAttribute('aria-label', 'Surface: ' + n);
+    surfBtn.setAttribute('aria-label', 'Page color: ' + n);
     $$('[data-theme-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themePick === th)));
     const effectiveGrad = gradOn && !reduce.matches;
     $$('[data-grad-pick]').forEach(b => {
@@ -185,8 +185,8 @@
     });
     const gd = $('[data-grad-desc]');
     if (gd) gd.textContent = reduce.matches
-      ? 'Reduced motion is active, so the backdrop stays calm and static.'
-      : (gradOn ? 'Whisper glide shifts gently with scroll depth while keeping Obsidian true black.' : 'Static locks the surface ground with no scroll color shift.');
+      ? 'Your device is set to reduce motion, so the background stays still.'
+      : (gradOn ? 'Whisper glide slowly shifts the background color as you scroll. Obsidian stays true black.' : 'Static keeps the background one color.');
   }
 
   function syncSnowUI(customMsg) {
@@ -196,9 +196,9 @@
     wb.dataset.snow = active ? 'on' : 'off';
     snowBtn.setAttribute('aria-pressed', String(active));
     snowBtn.disabled = reduce.matches;
-    snowBtn.title = reduce.matches ? 'Snow is paused because reduced motion is enabled' : (active ? `Snow & motion (${pct}%)` : 'Snow & motion (Off)');
+    snowBtn.title = reduce.matches ? 'Snow is paused because your device is set to reduce motion' : (active ? `Snow & motion (${pct}%)` : 'Snow & motion (Off)');
     const ro = $('[data-snow-readout]');
-    if (ro) ro.textContent = reduce.matches ? 'Reduced motion' : (active ? `${pct}% · ${pctName(pct)}` : 'Off');
+    if (ro) ro.textContent = reduce.matches ? 'Motion off' : (active ? `${pct}% · ${pctName(pct)}` : 'Off');
     const sl = $('[data-snow-slider]');
     if (sl) { sl.disabled = reduce.matches; sl.value = String(pct); sl.style.setProperty('--pct', pct + '%'); }
     $$('[data-snow-level]').forEach(b => {
@@ -210,7 +210,7 @@
       b.setAttribute('aria-pressed', String(active && b.dataset.sky === skyMode));
     });
     const sd = $('[data-snow-desc]');
-    if (sd) sd.textContent = customMsg || (reduce.matches ? 'System reduced motion is active, so snow and ambient motion stay paused.' : (LEVEL_DESC[lvl] || LEVEL_DESC.flurry));
+    if (sd) sd.textContent = customMsg || (reduce.matches ? 'Your device is set to reduce motion, so snow and motion stay off.' : (LEVEL_DESC[lvl] || LEVEL_DESC.flurry));
   }
 
   function setSurface(next) {
@@ -453,13 +453,13 @@
   function setupLatticeControls() {
     if (hit) return;
     hit = document.createElement('button'); hit.type = 'button'; hit.className = 'hex-hit';
-    hit.setAttribute('aria-label', 'Scrub page vertically or tap to hide right honeycomb column');
-    hit.title = 'Drag vertically to scrub · Tap to hide and widen text';
-    hit.innerHTML = '<span class="hex-cue" aria-hidden="true">Drag to scrub · Tap to hide</span>';
+    hit.setAttribute('aria-label', 'Drag up or down to scroll, or tap to hide the honeycomb column');
+    hit.title = 'Drag to scroll · Tap to hide and widen the text';
+    hit.innerHTML = '<span class="hex-cue" aria-hidden="true">Drag to scroll · Tap to hide</span>';
     res = document.createElement('button'); res.type = 'button'; res.className = 'hex-restore'; res.hidden = true;
-    res.setAttribute('aria-label', 'Show right honeycomb column');
+    res.setAttribute('aria-label', 'Show the honeycomb column');
     res.title = 'Tap to bring the honeycomb back';
-    res.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><polygon points="5,0.8 9.2,3.2 9.2,8.8 5,11.2 0.8,8.8 0.8,3.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="hr-lbl">Lattice</span>';
+    res.innerHTML = '<svg viewBox="0 0 10 12" aria-hidden="true"><polygon points="5,0.8 9.2,3.2 9.2,8.8 5,11.2 0.8,8.8 0.8,3.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span class="hr-lbl">Honeycomb</span>';
     scrubPill = document.createElement('div'); scrubPill.className = 'hex-scrub'; scrubPill.hidden = true; scrubPill.setAttribute('aria-hidden', 'true');
     pane.append(hit, res, scrubPill);
 

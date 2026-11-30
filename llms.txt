@@ -1,16 +1,17 @@
 # Snowfield
 
-> Snowfield LLC is an independent applied AI studio in Indianapolis, Indiana, founded and run by Jordan Masopust. Snowfield builds applied AI workflows, cited company playbooks, and structured inquiry intake and follow-up for technical and commercial service operations, inside accounts the client already owns.
+> Snowfield LLC is a small company in Indianapolis, Indiana, founded and run by Jordan Masopust. Snowfield helps plumbing, electrical, and heating and cooling (HVAC) shops answer missed calls, follow up on estimates, and keep their shop rules in one searchable handbook. Everything is set up inside the phone, email, and software accounts the shop already owns.
 
-## What I build
-- Inquiry intake & consent-based follow-up: custom Claude, Gemini, or OpenAI workflows connected via web forms and no-answer call forwarding on the client's existing carrier line; urgent jobs alert one chosen on-call lead with retry, fallback logging, and backup escalation on service timeouts; open bids receive up to four polite follow-ups over 14 days only when written consent is recorded at intake, stopping immediately on reply or opt-out (prior bids without written consent stay manual).
-- Searchable company playbooks & quoting rules: audited procedures, pricing rules, and checklists structured into company records where answers cite the controlling section, stop and escalate to a named estimator or engineer when a spec is missing, and hold customer-facing quotes behind human approval.
-- Team onboarding & handoff guides: plain-English documentation, role-based checklists, and a live 30-minute walkthrough so operators can run and adjust workflows after handoff.
+## What Snowfield sets up
+- Missed calls and web forms: when nobody picks up, an automated line asks callers the shop's questions (what's wrong, the job address, how soon they need help). The website form collects job details too. The office gets the details in writing by text and email. For an emergency, the on-call person gets an alert, and if a message fails the details are saved and the message is retried. The shop's phone number stays the same and the office still books every job.
+- Estimate follow-up: customers who agree in writing can receive up to four reminders over 14 days. Reminders stop at their first reply. The office handles estimates without that permission.
+- A searchable shop handbook: pricing rules, install standards, and troubleshooting notes gathered into one handbook the office can ask questions of. Each answer shows the page it came from. If a detail is missing, the question goes to the estimator or lead tech instead of a guessed price. No price goes to a customer until a person approves it.
+- Showing the office how it works: a plain how-to guide, a short checklist for each role, and a 30-minute walkthrough.
 
 ## Terms
-- Built inside accounts the client owns; the client keeps the accounts, workflows, prompts, documentation, and logs.
-- One flat, one-time setup fee confirmed in writing before the build, plus optional monthly care starting only after written go-live approval. Direct software, phone, and model usage costs stay in the client's name.
-- No outbound texts without documented written consent; no guaranteed call volume, jobs, or revenue.
+- Set up inside accounts the shop owns; the shop keeps the accounts, the setup, its documents, and every record.
+- One flat setup fee, agreed in writing before work starts. Optional monthly help starts only after the shop gives the OK in writing. Phone and software bills stay in the shop's name.
+- No follow-up text or email without the customer's written OK. No promise of more calls, jobs, or revenue.
 
 ## Contact
 - Website: https://snowfieldhq.github.io/

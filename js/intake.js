@@ -34,7 +34,7 @@
   function render(p, rest) {
     fill.style.transform = `scaleX(${(rest ? 1 : p).toFixed(4)})`;
     if (rest || p >= 1) {
-      step(2); say('Scope sheet saved; missing specs flag your estimator.');
+      step(2); say('Job details sent to you; anything missing goes to your estimator.');
       if (rest) fig.querySelectorAll('.cube.turn').forEach(c => c.classList.remove('turn'));
       glow.style.opacity = 1; gate.style.strokeDashoffset = 0; gate.style.opacity = 1; posts.style.opacity = 0;
       at(jx, jy); form(0, 0, 1); job.style.opacity = 1; ring.style.opacity = 1; next.style.opacity = ''; pulse.style.opacity = 0;
@@ -50,7 +50,7 @@
       pulse.style.strokeDasharray = `${(pLen * .4).toFixed(1)} ${(pLen * 2).toFixed(1)}`;
       pulse.style.strokeDashoffset = (pLen * .4 - (pLen * 1.4) * ease(w)).toFixed(1);
       if (u >= .55 && !turnedPink) { turnedPink = true; turn(pink); }
-      say(u < .5 ? 'Inquiry arrives with written follow-up consent.' : 'Scoping questions and photos get captured.');
+      say(u < .5 ? 'A missed call gets answered with your questions.' : 'The problem, address, and photos get written down.');
     } else if (p < .67) {
       const u = seg(p, .34, .67); step(1); turnedAll = false; turnedPink = true;
       glow.style.opacity = .65; gate.style.opacity = 0; posts.style.opacity = 1; pulse.style.opacity = 0;
@@ -59,7 +59,7 @@
       if (u < .78) at(STAGE[0] + (WAY[0] - STAGE[0]) * l1, STAGE[1] + (WAY[1] - STAGE[1]) * l1);
       else at(WAY[0] + (jx - WAY[0]) * l2, WAY[1] + (jy - WAY[1]) * l2);
       job.style.opacity = 1; ring.style.opacity = 0; next.style.opacity = 0;
-      say(u < .5 ? 'Specs check against your quoting rules with citations.' : 'Missing specs stop pricing and flag a named lead.');
+      say(u < .5 ? 'The details get checked against your shop rules.' : 'Anything missing goes to your estimator, not a guess.');
     } else {
       const u = seg(p, .67, 1); step(2); turnedPink = true;
       at(jx, jy); form(0, 0, 1); job.style.opacity = 1; pulse.style.opacity = 0;
@@ -67,7 +67,7 @@
       posts.style.opacity = (1 - out(seg(u, 0, .2))).toFixed(3); glow.style.opacity = (.65 + .35 * c).toFixed(3);
       ring.style.opacity = out(seg(u, .15, .35)).toFixed(3); next.style.opacity = (.55 * out(seg(u, .7, 1))).toFixed(3);
       if (u >= .3 && !turnedAll) { turnedAll = true; cubes.forEach((cu, i) => setTimeout(() => turn(cu), i * 60)); }
-      say(u < .5 ? 'Urgent jobs alert your lead; retries catch timeouts.' : 'Scope sheet saved; missing specs flag your estimator.');
+      say(u < .5 ? 'For an emergency, your on-call person gets an alert.' : 'Job details sent to you; anything missing goes to your estimator.');
     }
   }
 
