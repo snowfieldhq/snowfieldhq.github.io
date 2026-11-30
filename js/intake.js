@@ -1,5 +1,5 @@
-/* Snowfield commercial inquiry explainer. Animates the static rest frame already in the page:
-   01 Capture, 02 Ground, 03 Route & follow up, inside one crystal chamber. Loaded by site.js only
+/* Snowfield inquiry explainer. Animates the static rest frame already in the page:
+   01 Capture, 02 Check & cite, 03 Route & fallback, inside one crystal chamber. Loaded by site.js only
    when the figure nears the screen. Every motion ends on the shipped rest frame; reduced motion keeps it still. */
 (function () {
   const fig = document.getElementById('intake');
@@ -18,7 +18,7 @@
   const play = $('[data-act=toggle]'), replay = $('[data-act=replay]');
   const gLen = gate.getTotalLength(), pLen = pulse.getTotalLength();
   gate.style.strokeDasharray = gLen.toFixed(1);
-  let jo = null, jt = null; // outline and tile forms, made on first use
+  let jo = null, jt = null;
   const form = (o, t, m) => {
     if (o > .001 && !jo) { jo = mk('ho'); } if (t > .001 && !jt) { jt = mk('hx'); }
     if (jo) jo.style.opacity = o.toFixed(3); if (jt) jt.style.opacity = t.toFixed(3); jm.style.opacity = m.toFixed(3);
@@ -34,13 +34,13 @@
   function render(p, rest) {
     fill.style.transform = `scaleX(${(rest ? 1 : p).toFixed(4)})`;
     if (rest || p >= 1) {
-      step(2); say('Scope sheet in your accounts; urgent jobs alert your team.');
+      step(2); say('Scope sheet saved; missing specs flag your estimator.');
       if (rest) fig.querySelectorAll('.cube.turn').forEach(c => c.classList.remove('turn'));
       glow.style.opacity = 1; gate.style.strokeDashoffset = 0; gate.style.opacity = 1; posts.style.opacity = 0;
       at(jx, jy); form(0, 0, 1); job.style.opacity = 1; ring.style.opacity = 1; next.style.opacity = ''; pulse.style.opacity = 0;
       return;
     }
-    if (p < .34) { // 01 Capture: inquiry arrives at the open gate; structured scoping questions run
+    if (p < .34) {
       const u = seg(p, 0, .34); step(0); turnedAll = false;
       if (u < .05) turnedPink = false;
       glow.style.opacity = .65; gate.style.opacity = 0; gate.style.strokeDashoffset = gLen; posts.style.opacity = 1;
@@ -50,8 +50,8 @@
       pulse.style.strokeDasharray = `${(pLen * .4).toFixed(1)} ${(pLen * 2).toFixed(1)}`;
       pulse.style.strokeDashoffset = (pLen * .4 - (pLen * 1.4) * ease(w)).toFixed(1);
       if (u >= .55 && !turnedPink) { turnedPink = true; turn(pink); }
-      say(u < .5 ? 'A commercial project inquiry comes in.' : 'Your scoping questions get asked.');
-    } else if (p < .67) { // 02 Ground: checked against standards & playbook, passing the gate into client accounts
+      say(u < .5 ? 'Inquiry arrives with written follow-up consent.' : 'Scoping questions and photos get captured.');
+    } else if (p < .67) {
       const u = seg(p, .34, .67); step(1); turnedAll = false; turnedPink = true;
       glow.style.opacity = .65; gate.style.opacity = 0; posts.style.opacity = 1; pulse.style.opacity = 0;
       const a = seg(u, 0, .35), b = seg(u, .3, .6); form(1 - a, a * (1 - b), b);
@@ -59,15 +59,15 @@
       if (u < .78) at(STAGE[0] + (WAY[0] - STAGE[0]) * l1, STAGE[1] + (WAY[1] - STAGE[1]) * l1);
       else at(WAY[0] + (jx - WAY[0]) * l2, WAY[1] + (jy - WAY[1]) * l2);
       job.style.opacity = 1; ring.style.opacity = 0; next.style.opacity = 0;
-      say(u < .5 ? 'Specs check against your standards and playbook.' : 'One grounded scope sheet lands in your accounts.');
-    } else { // 03 Route & follow up: gate seals, scope locks in, urgent alerts fire, open bids queue follow-up
+      say(u < .5 ? 'Specs check against your quoting rules with citations.' : 'Missing specs stop pricing and flag a named lead.');
+    } else {
       const u = seg(p, .67, 1); step(2); turnedPink = true;
       at(jx, jy); form(0, 0, 1); job.style.opacity = 1; pulse.style.opacity = 0;
       const c = out(seg(u, 0, .3)); gate.style.opacity = c > .02 ? 1 : 0; gate.style.strokeDashoffset = (gLen * (1 - c)).toFixed(1);
       posts.style.opacity = (1 - out(seg(u, 0, .2))).toFixed(3); glow.style.opacity = (.65 + .35 * c).toFixed(3);
       ring.style.opacity = out(seg(u, .15, .35)).toFixed(3); next.style.opacity = (.55 * out(seg(u, .7, 1))).toFixed(3);
       if (u >= .3 && !turnedAll) { turnedAll = true; cubes.forEach((cu, i) => setTimeout(() => turn(cu), i * 60)); }
-      say(u < .5 ? 'Urgent work alerts your lead; open bids queue follow-up.' : 'Scope sheet in your accounts; urgent jobs alert your team.');
+      say(u < .5 ? 'Urgent jobs alert your lead; retries catch timeouts.' : 'Scope sheet saved; missing specs flag your estimator.');
     }
   }
 

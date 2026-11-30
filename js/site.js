@@ -1,44 +1,62 @@
-/* Snowfield public site runtime: surface switch, Snow pause, cached rAF-coalesced scroll engine,
-   continuous OKLab atmosphere, scroll-triggered Light-Pass, collapsible/scrubbable honeycomb,
+/* Snowfield public site runtime: reader-style surface & snow controls, whisper-subtle OKLab scroll gradient,
+   cached rAF-coalesced scroll engine, scroll-triggered Light-Pass, collapsible/scrubbable honeycomb,
    and lazy snowfall + crystal-chamber explainer. */
 (function () {
   const R = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   R.classList.add('js');
   const wb = $('#wb') || R, pane = $('.pane') || document.body, veil = $('#tone-veil');
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
-  const NAMES = { dark: 'Obsidian', paper: 'Paper', light: 'Light' }, ORDER = ['dark', 'paper', 'light'];
-  const surf = $('#surface'), snowBtn = $('#snow'), meta = document.querySelector('meta[name=theme-color]');
-  const dark = () => R.dataset.theme === 'dark';
+  const NAMES = { dark: 'Obsidian', paper: 'Paper', light: 'Light' };
+  const STATIC_BG = { dark: '#0D0B12', paper: '#F5F2EB', light: '#FAF9FC' };
+  const LEVEL_PCT = { off: 0, quiet: 25, flurry: 50, heavy: 75, blizzard: 100 };
+  const pctToLevel = p => p <= 0 ? 'off' : p < 38 ? 'quiet' : p < 63 ? 'flurry' : p < 88 ? 'heavy' : 'blizzard';
+  const pctName = p => p <= 0 ? 'Off' : p < 38 ? 'Quiet' : p < 63 ? 'Flurry' : p < 88 ? 'Heavy' : 'Blizzard';
+  const LEVEL_DESC = {
+    off: 'Snow and ambient motion are paused.',
+    quiet: 'Quiet: light, sparse hexagonal snowfall.',
+    flurry: 'Soft Flurry: subtle hexagonal snowfall, masked behind text for contrast.',
+    heavy: 'Heavy: fuller multi-depth hexagonal snow with gentle alpine drift.',
+    blizzard: 'Blizzard: dense three-depth snowfall, contrast-masked behind reading text.'
+  };
+  const SKY_DESC = {
+    calm: 'Calm drift restored.',
+    gust: 'Alpine wind gust sweeping across the sky.',
+    storm: 'Brief winter squall with edge mist and lattice lightning.',
+    lightning: 'Lattice lightning flash and crisp light-pass sweep.',
+    crystal: 'Prism crystal gliding across the canvas.',
+    angel: 'R1301 Snow Angel gliding across the canvas.'
+  };
 
+  const surfBtn = $('#surface'), snowBtn = $('#snow'), meta = document.querySelector('meta[name=theme-color]');
+  const surfMenu = $('#surface-menu'), snowMenu = $('#snow-menu');
+  const dark = () => R.dataset.theme === 'dark';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let on = store('sf-snow') !== 'off';
+
+  let gradOn = store('sf-grad') !== 'off';
+  const savedDens = Number(store('sf-snow-density'));
+  let density = Number.isFinite(savedDens) && store('sf-snow-density') !== null ? Math.max(0, Math.min(100, Math.round(savedDens))) : (store('sf-snow') === 'off' ? 0 : 50);
+  let lastDensity = density > 0 ? density : 50;
+  let on = store('sf-snow') !== 'off' && density > 0;
+  let skyMode = 'calm';
   let wide = false;
   let snow = null, stops = null, raf = 0, clock = 0, last = 0, gap = 28, cost = 0;
-  const snowActive = () => on && !reduce.matches;
+  const snowActive = () => on && density > 0 && !reduce.matches;
 
-  function syncBtn() {
-    const active = snowActive();
-    wb.dataset.snow = active ? 'on' : 'off';
-    snowBtn.setAttribute('aria-pressed', String(active));
-    snowBtn.disabled = reduce.matches;
-    snowBtn.title = reduce.matches ? 'Snow is off because your device asks for reduced motion' : (on ? 'Pause snow' : 'Play snow');
-  }
-
-  /* Smooth two-color sunrise/sunset OKLab scroll gradient (0% -> 100%),
-     harmonized with the sidebar honeycomb lattice (cool alpine twilight blue -> warm dusk rosewood),
-     stationary horizon glows, locked at start under reduced motion. */
-  const GRADIENT_ARC = {
+  /* Whisper-subtle two-anchor OKLab scroll gradient (Obsidian stays true Obsidian black #0B0C11->#110B10,
+     span 6.16 <= 8; Warm Paper #F3F3EE->#F7F1ED, span 4.58; Light #F7F9FC->#FBF7FA, span 4.90;
+     stationary horizon washes with 4-decimal alpha precision; static u=0 under prefers-reduced-motion). */
+  const TONE_GRADIENT = {
     dark: {
-      start: { bg: [11, 19, 32],    w1: [120, 62, 50, 0, 108, 184, 232, 0.09, 72], w2: [92, 54, 88, 100,  84, 144, 206, 0.04, 74] },
-      end:   { bg: [34, 16, 29],    w1: [120, 62, 50, 0, 216,  46, 140, 0.11, 72], w2: [92, 54, 88, 100, 186,  58, 144, 0.06, 74] }
+      start: { bg: [11, 12, 17],    w1: [120, 62, 50, 0, 108, 184, 232, 0.032, 72], w2: [92, 54, 88, 100,  84, 144, 206, 0.016, 74] },
+      end:   { bg: [17, 11, 16],    w1: [120, 62, 50, 0, 216,  46, 140, 0.040, 72], w2: [92, 54, 88, 100, 186,  58, 144, 0.022, 74] }
     },
     paper: {
-      start: { bg: [237, 241, 245], w1: [120, 62, 50, 0,  29,  94, 134, 0.06, 72], w2: [92, 54, 88, 100,  56, 108, 154, 0.03, 74] },
-      end:   { bg: [248, 236, 240], w1: [120, 62, 50, 0, 196,  18, 114, 0.07, 72], w2: [92, 54, 88, 100, 164,  34, 104, 0.04, 74] }
+      start: { bg: [243, 243, 238], w1: [120, 62, 50, 0,  29,  94, 134, 0.022, 72], w2: [92, 54, 88, 100,  56, 108, 154, 0.010, 74] },
+      end:   { bg: [247, 241, 237], w1: [120, 62, 50, 0, 196,  18, 114, 0.028, 72], w2: [92, 54, 88, 100, 164,  34, 104, 0.014, 74] }
     },
     light: {
-      start: { bg: [241, 246, 252], w1: [120, 62, 50, 0,  29,  94, 134, 0.06, 72], w2: [92, 54, 88, 100,  56, 108, 154, 0.03, 74] },
-      end:   { bg: [252, 239, 246], w1: [120, 62, 50, 0, 196,  18, 114, 0.07, 72], w2: [92, 54, 88, 100, 164,  34, 104, 0.04, 74] }
+      start: { bg: [247, 249, 252], w1: [120, 62, 50, 0,  29,  94, 134, 0.022, 72], w2: [92, 54, 88, 100,  56, 108, 154, 0.010, 74] },
+      end:   { bg: [251, 247, 250], w1: [120, 62, 50, 0, 196,  18, 114, 0.028, 72], w2: [92, 54, 88, 100, 164,  34, 104, 0.014, 74] }
     }
   };
   const s2l = v => { const c = v / 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
@@ -67,7 +85,7 @@
     return [lerpN(a[0], b[0], t), lerpN(a[1], b[1], t), lerpN(a[2], b[2], t), lerpN(a[3], b[3], t), c[0], c[1], c[2], lerpN(a[7], b[7], t), lerpN(a[8], b[8], t)];
   };
   const fmtWash = (w1, w2) => {
-    const mk = w => `radial-gradient(${Math.round(w[0])}% ${Math.round(w[1])}% at ${Math.round(w[2])}% ${Math.round(w[3])}%,rgba(${Math.round(w[4])},${Math.round(w[5])},${Math.round(w[6])},${w[7].toFixed(3)}),transparent ${Math.round(w[8])}%)`;
+    const mk = w => `radial-gradient(${Math.round(w[0])}% ${Math.round(w[1])}% at ${Math.round(w[2])}% ${Math.round(w[3])}%,rgba(${Math.round(w[4])},${Math.round(w[5])},${Math.round(w[6])},${Number(w[7].toFixed(4))}),transparent ${Math.round(w[8])}%)`;
     return w2[7] > .005 ? mk(w1) + ',' + mk(w2) : mk(w1);
   };
 
@@ -88,17 +106,23 @@
 
   function syncTone(force) {
     const sc = ensureCache();
-    const th = GRADIENT_ARC[R.dataset.theme] ? R.dataset.theme : 'dark';
-    const arc = GRADIENT_ARC[th], sy = scrollY;
-    const u = reduce.matches ? 0 : (sc.rawMax > 0 ? Math.max(0, Math.min(1, sy / sc.rawMax)) : 0);
-    const st = u <= 0 ? arc.start : u >= 1 ? arc.end : {
-      bg: lerpRgb(arc.start.bg, arc.end.bg, u),
-      w1: lerpWash(arc.start.w1, arc.end.w1, u),
-      w2: lerpWash(arc.start.w2, arc.end.w2, u)
-    };
-    const bgCss = `rgb(${Math.round(st.bg[0])}, ${Math.round(st.bg[1])}, ${Math.round(st.bg[2])})`;
-    const washCss = fmtWash(st.w1, st.w2);
-    const key = th + '|' + bgCss + '|' + washCss;
+    const th = TONE_GRADIENT[R.dataset.theme] ? R.dataset.theme : 'dark';
+    const arc = TONE_GRADIENT[th], sy = scrollY;
+    let u = 0, bgCss = '', washCss = 'none';
+    if (!gradOn && !reduce.matches) {
+      bgCss = STATIC_BG[th] || '#0D0B12';
+      washCss = 'none';
+    } else {
+      u = reduce.matches ? 0 : (sc.rawMax > 0 ? Math.max(0, Math.min(1, sy / sc.rawMax)) : 0);
+      const st = u <= 0 ? arc.start : u >= 1 ? arc.end : {
+        bg: lerpRgb(arc.start.bg, arc.end.bg, u),
+        w1: lerpWash(arc.start.w1, arc.end.w1, u),
+        w2: lerpWash(arc.start.w2, arc.end.w2, u)
+      };
+      bgCss = `rgb(${Math.round(st.bg[0])}, ${Math.round(st.bg[1])}, ${Math.round(st.bg[2])})`;
+      washCss = fmtWash(st.w1, st.w2);
+    }
+    const key = th + '|' + (gradOn ? 'g' : 's') + '|' + bgCss + '|' + washCss;
     if (force || toneMemo.key !== key) {
       toneMemo.key = key;
       if (force || toneMemo.bg !== bgCss) {
@@ -117,29 +141,160 @@
       if (pane.dataset.tone !== phase) pane.dataset.tone = phase;
     }
     pane.dataset.gradU = u.toFixed(3);
-    if (snow && sc.wxPts.length && typeof snow.setMood === 'function') {
+    if (snow && sc.wxPts.length && typeof snow.setMood === 'function' && skyMode === 'calm') {
       let mood = sc.wxPts[0].mood;
       for (let i = 0; i < sc.wxPts.length; i++) if (sc.wxPts[i].triggerY <= sy) mood = sc.wxPts[i].mood;
       if (toneMemo.mood !== mood) { toneMemo.mood = mood; snow.setMood(mood); }
     }
   }
 
-  function label() {
-    const n = NAMES[R.dataset.theme] || 'Obsidian';
-    surf.querySelector('.lbl').textContent = n;
-    surf.setAttribute('aria-label', 'Page surface: ' + n);
+  /* Popover management (strictly closed on load; Escape/outside click closes cleanly). */
+  function positionMenu(menu, anchor) {
+    if (!menu || !anchor) return;
+    const ar = anchor.getBoundingClientRect();
+    const rightGap = Math.max(10, Math.round(innerWidth - ar.right));
+    menu.style.right = Math.min(rightGap, Math.max(10, innerWidth - 326)) + 'px';
+  }
+  function closeMenus(refocusBtn) {
+    if (surfMenu && !surfMenu.hidden) { surfMenu.hidden = true; surfBtn.setAttribute('aria-expanded', 'false'); }
+    if (snowMenu && !snowMenu.hidden) { snowMenu.hidden = true; snowBtn.setAttribute('aria-expanded', 'false'); }
+    if (refocusBtn) { try { refocusBtn.focus({ preventScroll: true }); } catch {} }
+  }
+  function toggleMenu(kind) {
+    const isSurf = kind === 'surface';
+    const menu = isSurf ? surfMenu : snowMenu, btn = isSurf ? surfBtn : snowBtn;
+    const otherMenu = isSurf ? snowMenu : surfMenu, otherBtn = isSurf ? snowBtn : surfBtn;
+    if (!menu || !btn || btn.disabled) return;
+    const open = menu.hidden;
+    if (otherMenu && !otherMenu.hidden) { otherMenu.hidden = true; otherBtn.setAttribute('aria-expanded', 'false'); }
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) { positionMenu(menu, btn); syncSurfaceUI(); syncSnowUI(); }
+  }
+
+  function syncSurfaceUI() {
+    const th = NAMES[R.dataset.theme] ? R.dataset.theme : 'dark';
+    const n = NAMES[th];
+    surfBtn.querySelector('.lbl').textContent = n;
+    surfBtn.setAttribute('aria-label', 'Surface: ' + n);
+    $$('[data-theme-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themePick === th)));
+    const effectiveGrad = gradOn && !reduce.matches;
+    $$('[data-grad-pick]').forEach(b => {
+      b.disabled = reduce.matches && b.dataset.gradPick === 'on';
+      b.setAttribute('aria-pressed', String((b.dataset.gradPick === 'on') === effectiveGrad));
+    });
+    const gd = $('[data-grad-desc]');
+    if (gd) gd.textContent = reduce.matches
+      ? 'Reduced motion is active, so the backdrop stays calm and static.'
+      : (gradOn ? 'Whisper glide shifts gently with scroll depth while keeping Obsidian true black.' : 'Static locks the surface ground with no scroll color shift.');
+  }
+
+  function syncSnowUI(customMsg) {
+    const active = snowActive();
+    const pct = active ? density : 0;
+    const lvl = active ? pctToLevel(pct) : 'off';
+    wb.dataset.snow = active ? 'on' : 'off';
+    snowBtn.setAttribute('aria-pressed', String(active));
+    snowBtn.disabled = reduce.matches;
+    snowBtn.title = reduce.matches ? 'Snow is paused because reduced motion is enabled' : (active ? `Snow & motion (${pct}%)` : 'Snow & motion (Off)');
+    const ro = $('[data-snow-readout]');
+    if (ro) ro.textContent = reduce.matches ? 'Reduced motion' : (active ? `${pct}% · ${pctName(pct)}` : 'Off');
+    const sl = $('[data-snow-slider]');
+    if (sl) { sl.disabled = reduce.matches; sl.value = String(pct); sl.style.setProperty('--pct', pct + '%'); }
+    $$('[data-snow-level]').forEach(b => {
+      b.disabled = reduce.matches && b.dataset.snowLevel !== 'off';
+      b.setAttribute('aria-pressed', String(b.dataset.snowLevel === lvl));
+    });
+    $$('[data-sky]').forEach(b => {
+      b.disabled = reduce.matches;
+      b.setAttribute('aria-pressed', String(active && b.dataset.sky === skyMode));
+    });
+    const sd = $('[data-snow-desc]');
+    if (sd) sd.textContent = customMsg || (reduce.matches ? 'System reduced motion is active, so snow and ambient motion stay paused.' : (LEVEL_DESC[lvl] || LEVEL_DESC.flurry));
+  }
+
+  function setSurface(next) {
+    if (!NAMES[next]) return;
+    R.dataset.theme = next;
+    store('sf-surface', next);
     toneMemo.key = ''; toneMemo.bg = ''; toneMemo.wash = '';
+    syncSurfaceUI();
+    syncTone(true);
+    fit();
+  }
+
+  function setGradientMode(enabled) {
+    gradOn = Boolean(enabled);
+    store('sf-grad', gradOn ? 'on' : 'off');
+    toneMemo.key = ''; toneMemo.bg = ''; toneMemo.wash = '';
+    syncSurfaceUI();
     syncTone(true);
   }
-  label();
-  syncBtn();
 
-  surf.addEventListener('click', () => {
-    R.dataset.theme = ORDER[(ORDER.indexOf(R.dataset.theme) + 1) % 3];
-    store('sf-surface', R.dataset.theme);
-    label();
-    fit();
+  function setSnowDensity(val) {
+    const p = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+    density = p;
+    if (p <= 0) {
+      on = false;
+      skyMode = 'calm';
+      store('sf-snow', 'off');
+      store('sf-snow-density', '0');
+      clearLightPass();
+      if (snow) { snow.clearFlash(); snow.wipe(); }
+    } else {
+      on = true;
+      lastDensity = p;
+      store('sf-snow', 'on');
+      store('sf-snow-density', String(p));
+      if (snow) { snow.setDensity(p); snow.draw(); }
+    }
+    syncSnowUI();
+    run();
+  }
+
+  function triggerSky(kind) {
+    if (reduce.matches) return false;
+    if (!snowActive()) setSnowDensity(lastDensity > 0 ? lastDensity : 50);
+    if (!snow) return false;
+    skyMode = kind;
+    if (kind === 'calm') { clearLightPass(); if (typeof snow.calm === 'function') snow.calm(); }
+    else if (typeof snow[kind] === 'function') snow[kind]();
+    if (kind === 'lightning') {
+      const target = $$('[data-living-beat="light-pass"]').find(el => { const r = el.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight - 40; }) || $('.hero h1');
+      if (target) lightPassElement(target, 920);
+    }
+    snow.draw();
+    syncSnowUI(SKY_DESC[kind]);
+    run();
+    return true;
+  }
+
+  surfBtn.addEventListener('click', () => toggleMenu('surface'));
+  snowBtn.addEventListener('click', () => toggleMenu('snow'));
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => closeMenus(b.dataset.close === 'surface' ? surfBtn : snowBtn)));
+  $$('[data-theme-pick]').forEach(b => b.addEventListener('click', () => setSurface(b.dataset.themePick)));
+  $$('[data-grad-pick]').forEach(b => b.addEventListener('click', () => setGradientMode(b.dataset.gradPick === 'on')));
+  const slider = $('[data-snow-slider]');
+  if (slider) slider.addEventListener('input', e => setSnowDensity(e.target.value));
+  $$('[data-snow-level]').forEach(b => b.addEventListener('click', () => {
+    const pct = LEVEL_PCT[b.dataset.snowLevel];
+    if (pct !== undefined) setSnowDensity(pct);
+  }));
+  $$('[data-sky]').forEach(b => b.addEventListener('click', () => triggerSky(b.dataset.sky)));
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (surfMenu && !surfMenu.hidden && !surfMenu.contains(t) && !surfBtn.contains(t)) { surfMenu.hidden = true; surfBtn.setAttribute('aria-expanded', 'false'); }
+    if (snowMenu && !snowMenu.hidden && !snowMenu.contains(t) && !snowBtn.contains(t)) { snowMenu.hidden = true; snowBtn.setAttribute('aria-expanded', 'false'); }
   });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (surfMenu && !surfMenu.hidden) closeMenus(surfBtn);
+    else if (snowMenu && !snowMenu.hidden) closeMenus(snowBtn);
+  });
+
+  syncSurfaceUI();
+  syncSnowUI();
+  syncTone(true);
 
   /* Scroll-triggered zero-blur Light-Pass highlight sweep. */
   let lpRaf = 0, lpTimer = 0, lpTarget = null, lpEl = null;
@@ -248,15 +403,6 @@
     }, { threshold: .2, rootMargin: '-46px 0px -8% 0px' });
     beats.forEach(el => io.observe(el));
   }
-
-  snowBtn.addEventListener('click', () => {
-    on = !on;
-    store('sf-snow', on ? 'on' : 'off');
-    syncBtn();
-    if (!on) clearLightPass();
-    if (snow) { if (!on) { snow.clearFlash(); snow.wipe(); } }
-    run();
-  });
 
   /* Weather + connected interactive right-hand honeycomb (collapse & vertical scrub). */
   const canvas = $('#sky'), comb = $('#comb'), col = $('#main');
@@ -442,6 +588,7 @@
       lane: !wide && band >= 16 ? [W - band, W] : [W, W],
       bandLeft: !wide && band >= 16 ? W - band : W,
       graph: !wide && stops && stops.graph || null,
+      densityPct: density > 0 ? density : lastDensity,
       getTextRects
     });
     snow.size(W, H, devicePixelRatio);
@@ -473,7 +620,7 @@
     scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; flushScroll(false); });
   }
   addEventListener('scroll', e => { if (e && e.isTrusted) scheduleScroll(); else flushScroll(false); }, { passive: true });
-  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fit, 120); });
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (surfMenu && !surfMenu.hidden) positionMenu(surfMenu, surfBtn); if (snowMenu && !snowMenu.hidden) positionMenu(snowMenu, snowBtn); }, 120); });
   if (typeof ResizeObserver !== 'undefined' && col) new ResizeObserver(() => invalidateCache()).observe(col);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { invalidateCache(); syncTone(false); }).catch(() => {});
 
@@ -488,13 +635,13 @@
   const live = () => snow && snowActive() && !document.hidden;
   function run() { if (raf && !live()) { cancelAnimationFrame(raf); raf = 0; } if (!raf && live()) { clock = performance.now(); last = 0; raf = requestAnimationFrame(tick); } }
   document.addEventListener('visibilitychange', () => { wb.dataset.tabHidden = document.hidden ? '1' : '0'; run(); });
-  reduce.addEventListener('change', () => { syncBtn(); if (reduce.matches) clearLightPass(); fit(); run(); });
+  reduce.addEventListener('change', () => { if (reduce.matches) { closeMenus(); clearLightPass(); } syncSurfaceUI(); syncSnowUI(); fit(); run(); });
 
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
   function start() {
     Promise.all([load('js/hexfield.min.js'), load('js/snowfall.min.js')]).then(() => {
       setupLatticeControls();
-      snow = SnowfieldSnow(canvas, { color: '220,235,247', seed: 7 });
+      snow = SnowfieldSnow(canvas, { color: '220,235,247', densityPct: density > 0 ? density : lastDensity, seed: 7 });
       fit(); run();
       fetch('js/r1301.json').then(r => r.ok ? r.json() : null).then(g => { if (g && snow) snow.set({ r1301: g }); }).catch(() => {});
     }).catch(() => {});
@@ -509,4 +656,13 @@
   }
   const after = () => { idle(start, { timeout: 150 }); explainer(); initLightBeats(); syncTone(true); };
   if (document.readyState === 'complete') after(); else addEventListener('load', after);
+
+  window.SnowfieldSky = {
+    getToneGradient: () => TONE_GRADIENT,
+    setSurface,
+    setGradientMode,
+    setSnowDensity,
+    trigger: triggerSky,
+    get state() { return { theme: R.dataset.theme, gradOn, snowOn: snowActive(), density, skyMode, snow: snow ? snow.state : null }; }
+  };
 })();

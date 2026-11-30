@@ -1,18 +1,19 @@
 # Snowfield
 
-> Snowfield LLC is an applied AI studio based in Indianapolis, Indiana, founded by Jordan Masopust. Snowfield builds applied AI workflows, operational knowledge systems, and front-office intake and follow-up for technical and commercial service operations (including commercial electrical, specialty lighting, and high-ticket technical service teams), inside accounts the client already owns.
+> Snowfield LLC is an independent applied AI studio in Indianapolis, Indiana, founded and run by Jordan Masopust. Snowfield builds applied AI workflows, cited company playbooks, and structured inquiry intake and follow-up for technical and commercial service operations, inside accounts the client already owns.
 
-## What we build
-- Applied AI workflows & front-office intake: custom Claude, Gemini, or OpenAI workflows on the client's existing phone line, email, and web forms; urgent inquiries alert one chosen on-call lead, and open proposals receive up to four consent-based follow-ups over 14 days, stopping immediately on reply or opt-out.
-- Operational knowledge systems: audited playbooks, procedures, and quote rules structured into a grounded reference layer with clear refusal rules when a source is silent or requires a licensed estimator or engineer.
-- Team enablement & handoff guides: plain-English documentation, role-based onboarding materials, and a live 30-minute walkthrough so internal operators can run and adjust the workflows after handoff.
+## What I build
+- Inquiry intake & consent-based follow-up: custom Claude, Gemini, or OpenAI workflows connected via web forms and no-answer call forwarding on the client's existing carrier line; urgent jobs alert one chosen on-call lead with retry, fallback logging, and backup escalation on service timeouts; open bids receive up to four polite follow-ups over 14 days only when written consent is recorded at intake, stopping immediately on reply or opt-out (prior bids without written consent stay manual).
+- Searchable company playbooks & quoting rules: audited procedures, pricing rules, and checklists structured into company records where answers cite the controlling section, stop and escalate to a named estimator or engineer when a spec is missing, and hold customer-facing quotes behind human approval.
+- Team onboarding & handoff guides: plain-English documentation, role-based checklists, and a live 30-minute walkthrough so operators can run and adjust workflows after handoff.
 
 ## Terms
-- Built inside accounts the client owns; the client keeps the accounts, prompts, documentation, and records.
-- One flat, one-time setup fee confirmed in writing before the build, plus optional monthly care that starts only after written go-live approval. Direct software, phone, and usage costs stay in the client's name.
+- Built inside accounts the client owns; the client keeps the accounts, workflows, prompts, documentation, and logs.
+- One flat, one-time setup fee confirmed in writing before the build, plus optional monthly care starting only after written go-live approval. Direct software, phone, and model usage costs stay in the client's name.
 - No outbound texts without documented written consent; no guaranteed call volume, jobs, or revenue.
 
 ## Contact
 - Website: https://snowfieldhq.github.io/
 - Email: jordan.masopust@gmail.com
-- LinkedIn: https://www.linkedin.com/company/snowfieldhq/
+- Founder LinkedIn: https://www.linkedin.com/in/jordan-masopust/
+- Company LinkedIn: https://www.linkedin.com/company/snowfieldhq/
