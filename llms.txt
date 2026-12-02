@@ -1,24 +1,28 @@
 # Snowfield
 
-> Snowfield LLC is a small company in Indianapolis, Indiana, founded and run by Jordan Masopust. Snowfield sets up after-hours missed-call and web-form answering for independent electrical contractors in Indiana. The setup runs in accounts the shop owns. Before a shop decides, Jordan lists any new accounts, upgrades, phone-company texting registration, and monthly charges.
+> Snowfield LLC is a studio in Indianapolis, Indiana, founded and run by Jordan Masopust. Snowfield builds searchable company handbooks, after-hours call and web-form answering, and plain-English team training with practical AI inside accounts your business owns. Before a client decides, Jordan lists every new account, software seat, texting registration, and expected monthly charge.
 
-## Core setup
-- Missed calls and web forms: during the after-hours schedule the shop approves, unanswered calls go to an automated line that asks the shop's agreed questions (what's wrong, the job address, how soon the caller needs an electrician). If the caller asks to receive texts about the job, the line sends a link for a panel or job photo. The website form collects job details too. The office gets the details by text and email. For an emergency, the on-call person gets an alert. Detected message failures are saved for retry. The shop's written plan states which failures can be detected and retried, how backup alerts work, and what happens if the phone or texting carrier has an outage. The shop's phone number stays the same and the office still books every job.
-- Office training: a plain how-to guide, a short checklist for each person, and a 30-minute walkthrough.
+## What Snowfield builds
+- Searchable company handbooks: policies, pricing rules, checklists, and how-to guides gathered into one place a team can search in plain English. Every answer shows the exact page it came from. When a detail is missing from the files, the tool says so and routes the question to a person on the team.
+- After-hours call and web-form answering: during the schedule the business approves, unanswered calls forward to an automated line that asks the office's questions, and web forms collect the same details. The office gets a summary by text and email, and urgent items trigger an alert. The business keeps its phone number and approves every quote and booking; the tool never commits the client. If a text or email fails to send, the system retries automatically, and the written plan lists both the failures it can catch and the carrier or software outages it cannot catch, along with backup alerts.
+- Team onboarding and training guides: short role-based checklists, written instructions, and a live 30-minute walkthrough so staff actually use the tools and a team lead can update questions and handbook pages independently.
 
 ## Optional additions (quoted separately)
-- Estimate follow-up: estimate reminders start only after the customer gives written permission, and stop on their first reply. Up to four reminders go out over 14 days. The office handles estimates without that permission.
-- Searchable shop handbook: pricing rules, install standards, and checklists gathered into one handbook the office can ask questions of. Each answer shows the page it came from. If a detail is missing, the question goes to the estimator or lead tech instead of a guessed price. No price goes to a customer until a person approves it.
+- Extra phone lines, web forms, or additional department guides.
+- Follow-up reminders, which start only after written customer permission and stop on the first reply.
+- Connections to existing scheduling, CRM, or accounting software, added only after written approval and testing.
 
 ## Terms
-- The setup runs in accounts the shop owns; phone and software bills stay in the shop's name, and the shop keeps every account, document, and record.
-- One flat setup fee, agreed in writing before work starts. Customer calls get forwarded only during the schedule the shop approves, after the office tests the setup and gives written go-live approval.
-- Optional monthly help starts only after written go-live approval. It covers a regular check and one change of up to 30 minutes a month. Bigger changes get a quote first.
-- Job-detail texts go only to callers who ask for them. Estimate reminders start only after the customer gives written permission, and stop on their first reply.
-- No promise of more calls, jobs, or revenue.
+- One flat setup fee, agreed in writing before work starts. The fee depends on the number of guides, lines, and connections, quoted in writing after a 15-minute phone or video call scheduled by email.
+- Jordan builds and hands over every setup personally, with no subcontractors.
+- Everything runs inside accounts the business owns; phone and software bills stay in the client's name, and the business keeps every account, document, and record.
+- Live customer traffic connects only after the team tests the setup and approves go-live in writing.
+- Optional monthly help starts only after written go-live approval. It covers a regular check and one change of up to 30 minutes a month. Larger changes get a quote first.
+- Customer text messages go only to people who ask for them. Follow-up reminders start only after written customer permission and stop on the first reply.
+- Results depend on the client's business; Snowfield makes no revenue guarantees.
 
 ## Contact
 - Website: https://snowfieldhq.github.io/
-- Email: jordan.masopust@gmail.com
+- Email: jordan.masopust@gmail.com (Snowfield LLC, Indianapolis, Indiana)
 - Founder LinkedIn: https://www.linkedin.com/in/jordan-masopust/
 - Company LinkedIn: https://www.linkedin.com/company/snowfieldhq/
