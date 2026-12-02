@@ -34,8 +34,8 @@
 
   let gradOn = store('sf-grad') !== 'off';
   const savedDens = Number(store('sf-snow-density'));
-  let density = Number.isFinite(savedDens) && store('sf-snow-density') !== null ? Math.max(0, Math.min(100, Math.round(savedDens))) : (store('sf-snow') === 'off' ? 0 : 50);
-  let lastDensity = density > 0 ? density : 50;
+  let density = Number.isFinite(savedDens) && store('sf-snow-density') !== null ? Math.max(0, Math.min(100, Math.round(savedDens))) : (store('sf-snow') === 'off' ? 0 : 25);
+  let lastDensity = density > 0 ? density : 25;
   let on = store('sf-snow') !== 'off' && density > 0;
   let skyMode = 'calm';
   let wide = false;
@@ -106,11 +106,11 @@
 
   function syncTone(force) {
     const sc = ensureCache();
-    const th = TONE_GRADIENT[R.dataset.theme] ? R.dataset.theme : 'dark';
+    const th = TONE_GRADIENT[R.dataset.theme] ? R.dataset.theme : 'light';
     const arc = TONE_GRADIENT[th], sy = scrollY;
     let u = 0, bgCss = '', washCss = 'none';
     if (!gradOn && !reduce.matches) {
-      bgCss = STATIC_BG[th] || '#0D0B12';
+      bgCss = STATIC_BG[th] || '#FAF9FC';
       washCss = 'none';
     } else {
       u = reduce.matches ? 0 : (sc.rawMax > 0 ? Math.max(0, Math.min(1, sy / sc.rawMax)) : 0);
@@ -173,7 +173,7 @@
   }
 
   function syncSurfaceUI() {
-    const th = NAMES[R.dataset.theme] ? R.dataset.theme : 'dark';
+    const th = NAMES[R.dataset.theme] ? R.dataset.theme : 'light';
     const n = NAMES[th];
     surfBtn.querySelector('.lbl').textContent = n;
     surfBtn.setAttribute('aria-label', 'Page color: ' + n);
@@ -210,7 +210,7 @@
       b.setAttribute('aria-pressed', String(active && b.dataset.sky === skyMode));
     });
     const sd = $('[data-snow-desc]');
-    if (sd) sd.textContent = customMsg || (reduce.matches ? 'Your device is set to reduce motion, so snow and motion stay off.' : (LEVEL_DESC[lvl] || LEVEL_DESC.flurry));
+    if (sd) sd.textContent = customMsg || (reduce.matches ? 'Your device is set to reduce motion, so snow and motion stay off.' : (LEVEL_DESC[lvl] || LEVEL_DESC.quiet));
   }
 
   function setSurface(next) {
@@ -254,7 +254,7 @@
 
   function triggerSky(kind) {
     if (reduce.matches) return false;
-    if (!snowActive()) setSnowDensity(lastDensity > 0 ? lastDensity : 50);
+    if (!snowActive()) setSnowDensity(lastDensity > 0 ? lastDensity : 25);
     if (!snow) return false;
     skyMode = kind;
     if (kind === 'calm') { clearLightPass(); if (typeof snow.calm === 'function') snow.calm(); }
@@ -641,7 +641,7 @@
   function start() {
     Promise.all([load('js/hexfield.min.js'), load('js/snowfall.min.js')]).then(() => {
       setupLatticeControls();
-      snow = SnowfieldSnow(canvas, { color: '220,235,247', densityPct: density > 0 ? density : lastDensity, seed: 7 });
+      snow = SnowfieldSnow(canvas, { color: dark() ? '220,235,247' : '82,114,140', densityPct: density > 0 ? density : lastDensity, seed: 7 });
       fit(); run();
       fetch('js/r1301.json').then(r => r.ok ? r.json() : null).then(g => { if (g && snow) snow.set({ r1301: g }); }).catch(() => {});
     }).catch(() => {});
