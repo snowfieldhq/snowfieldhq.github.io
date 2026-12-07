@@ -1,28 +1,26 @@
 # Snowfield
 
-> Snowfield LLC is a studio in Indianapolis, Indiana, founded and run by Jordan Masopust. Snowfield builds searchable company handbooks, after-hours call and web-form answering, and plain-English team training with practical AI inside accounts your business owns. Before a client decides, Jordan lists every new account, software seat, texting registration, and expected monthly charge.
+> Snowfield LLC is a studio in Indianapolis, Indiana, founded and run by Jordan Masopust. Snowfield builds missed-call voice answering and organized job files (Project Vault) for residential and exterior painting companies with 2 to 10 people on the crew, plus searchable handbooks and team training guides for small businesses. Before a client decides, Jordan quotes one flat setup fee, a flat month-to-month plan, and every carrier or third-party charge in writing.
 
-## What Snowfield builds
-- Searchable company handbooks: policies, pricing rules, checklists, and how-to guides gathered into one place a team can search in plain English. Every answer shows the exact page it came from. When a detail is missing from the files, the tool says so and routes the question to a person on the team.
-- After-hours call and web-form answering: during the schedule the business approves, unanswered calls forward to an automated line that asks the office's questions, and web forms collect the same details. The office gets a summary by text and email, and urgent items trigger an alert. The business keeps its phone number and approves every quote and booking; the tool never commits the client. If a text or email fails to send, the system retries automatically, and the written plan lists both the failures it can catch and the carrier or software outages it cannot catch, along with backup alerts.
-- Team onboarding and training guides: short role-based checklists, written instructions, and a live 30-minute walkthrough so staff actually use the tools and a team lead can update questions and handbook pages independently.
+## What Snowfield builds for painting shops
+- Missed-Call Phone Receptionist: your business phone rings first and your number never moves. When you miss a call, or only outside the hours you set, an automated voice assistant picks up, tells the caller it is automated, asks your estimate questions (interior or exterior, stories, siding, address, and timing), respects your service towns and turn-downs, and emails you one summary after the call. It gives no price unless you supply one exact sentence to read.
+- Project Vault (job files): one file per address holding site photos, job notes, and paint colors. Once business texting approval clears, your crew texts photos straight to a job line so labels stay attached to the address, and returning customers' colors are in front of you before you call back. Available paired with the receptionist or on its own if your office already answers every call.
+- Done-for-you setup and texting registration: Jordan builds your painting call flow with you on the phone, verifies forwarding on your actual line, submits business texting registration paperwork with you, and tests real homeowner calls together before anything turns on. Call answering can start first while carriers review texting (typically 7 to 15 business days).
 
-## Optional additions (quoted separately)
-- Extra phone lines, web forms, or additional department guides.
-- Follow-up reminders, which start only after written customer permission and stop on the first reply.
-- Connections to existing scheduling, CRM, or accounting software, added only after written approval and testing.
+## Optional additions (scoped and quoted separately)
+- Searchable crew handbooks, custom estimate follow-up rules, or connections to existing job software.
+- Searchable company handbooks, after-hours answering, and team training guides for other small and midsize businesses.
 
 ## Terms
-- One flat setup fee, agreed in writing before work starts. The fee depends on the number of guides, lines, and connections, quoted in writing after a 15-minute phone or video call scheduled by email.
-- Jordan builds and hands over every setup personally, with no subcontractors.
-- Everything runs inside accounts the business owns; phone and software bills stay in the client's name, and the business keeps every account, document, and record.
-- Live customer traffic connects only after the team tests the setup and approves go-live in writing.
-- Optional monthly help starts only after written go-live approval. It covers a regular check and one change of up to 30 minutes a month. Larger changes get a quote first.
-- Customer text messages go only to people who ask for them. Follow-up reminders start only after written customer permission and stop on the first reply.
-- Results depend on the client's business; Snowfield makes no revenue guarantees.
+- One flat setup fee and a flat month-to-month plan, agreed in writing before work starts after a 15-minute phone or video call scheduled by email. Cancel any time.
+- Jordan builds, tests, and hands over every setup personally, with no subcontractors.
+- Call answering includes a clear monthly answered-call allowance (with a flat per-call overage rate listed in writing before you sign) and covers regular upkeep plus small script updates each month.
+- Your phone number stays yours. Forwarding runs only when you do not answer or during the hours you set, and you can turn it off from your own phone.
+- Every caller hears up front that it is an automated assistant. Homeowner texting starts only after business texting carrier approval (A2P 10DLC, typically 7 to 15 business days) and only for callers who agree on that call; replying STOP ends it.
+- Every third-party or carrier charge is listed in writing before you pay. No card numbers are taken by phone, and nothing connects to live callers until your written go-live approval. Results depend on the shop; Snowfield makes no call-volume or revenue guarantees.
 
 ## Contact
 - Website: https://snowfieldhq.github.io/
 - Email: jordan.masopust@gmail.com (Snowfield LLC, Indianapolis, Indiana)
-- Founder LinkedIn: https://www.linkedin.com/in/jordan-masopust/
 - Company LinkedIn: https://www.linkedin.com/company/snowfieldhq/
+- Founder LinkedIn: https://www.linkedin.com/in/jordan-masopust/

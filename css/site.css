@@ -88,7 +88,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 /* Interactive honeycomb controls: drag vertically to scrub, tap to collapse & widen prose instantaneously */
 .hex-hit{position:fixed;top:var(--bar-h);right:0;width:var(--band);height:calc(100vh - var(--bar-h));height:calc(100dvh - var(--bar-h));z-index:3;padding:10px 10px 0 0;border:0;border-radius:0;background:transparent;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:flex-start;justify-content:flex-end}
 .pane.scrubbing .hex-hit{cursor:grabbing}
-.hex-hit .hex-cue{opacity:0;padding:4px 7px;border-radius:4px;border:1px solid var(--ctl-ice-rim);background:var(--ctl-bg);color:var(--head);font:600 11px/1 var(--sans);box-shadow:var(--ctl-sh);transition:opacity .16s ease;white-space:nowrap}
+.hex-hit .hex-cue{opacity:0;pointer-events:none;padding:4px 7px;border-radius:4px;border:1px solid var(--ctl-ice-rim);background:var(--ctl-bg);color:var(--head);font:600 11px/1 var(--sans);box-shadow:var(--ctl-sh);transition:opacity .16s ease;white-space:nowrap}
 @media (hover:hover){.hex-hit:hover .hex-cue,.hex-hit:focus-visible .hex-cue{opacity:.94}}
 .pane.scrubbing .hex-hit .hex-cue{opacity:0}
 .hex-hit:focus-visible{outline:2px solid var(--link);outline-offset:-2px}

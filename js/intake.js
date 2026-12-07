@@ -34,7 +34,7 @@
   function render(p, rest) {
     fill.style.transform = `scaleX(${(rest ? 1 : p).toFixed(4)})`;
     if (rest || p >= 1) {
-      step(2); say('Summary sent. Missing details are listed.');
+      step(2); say('Summary email sent. Missing details are listed.');
       if (rest) fig.querySelectorAll('.cube.turn').forEach(c => c.classList.remove('turn'));
       glow.style.opacity = 1; gate.style.strokeDashoffset = 0; gate.style.opacity = 1; posts.style.opacity = 0;
       at(jx, jy); form(0, 0, 1); job.style.opacity = 1; ring.style.opacity = 1; next.style.opacity = ''; pulse.style.opacity = 0;
@@ -50,7 +50,7 @@
       pulse.style.strokeDasharray = `${(pLen * .4).toFixed(1)} ${(pLen * 2).toFixed(1)}`;
       pulse.style.strokeDashoffset = (pLen * .4 - (pLen * 1.4) * ease(w)).toFixed(1);
       if (u >= .55 && !turnedPink) { turnedPink = true; turn(pink); }
-      say(u < .5 ? 'A new call, form, or staff question arrives.' : 'Your team\'s required details are collected.');
+      say(u < .5 ? 'A homeowner calls while you are on a job.' : 'The voice assistant answers and says it is automated.');
     } else if (p < .67) {
       const u = seg(p, .34, .67); step(1); turnedAll = false; turnedPink = true;
       glow.style.opacity = .65; gate.style.opacity = 0; posts.style.opacity = 1; pulse.style.opacity = 0;
@@ -59,7 +59,7 @@
       if (u < .78) at(STAGE[0] + (WAY[0] - STAGE[0]) * l1, STAGE[1] + (WAY[1] - STAGE[1]) * l1);
       else at(WAY[0] + (jx - WAY[0]) * l2, WAY[1] + (jy - WAY[1]) * l2);
       job.style.opacity = 1; ring.style.opacity = 0; next.style.opacity = 0;
-      say(u < .5 ? 'Answers are checked against your company documents.' : 'Any missing detail is listed plainly.');
+      say(u < .5 ? 'Job details are checked against your service towns and turn-downs.' : 'Name, address, siding, and timing are captured.');
     } else {
       const u = seg(p, .67, 1); step(2); turnedPink = true;
       at(jx, jy); form(0, 0, 1); job.style.opacity = 1; pulse.style.opacity = 0;
@@ -67,7 +67,7 @@
       posts.style.opacity = (1 - out(seg(u, 0, .2))).toFixed(3); glow.style.opacity = (.65 + .35 * c).toFixed(3);
       ring.style.opacity = out(seg(u, .15, .35)).toFixed(3); next.style.opacity = (.55 * out(seg(u, .7, 1))).toFixed(3);
       if (u >= .3 && !turnedAll) { turnedAll = true; cubes.forEach((cu, i) => setTimeout(() => turn(cu), i * 60)); }
-      say(u < .5 ? 'Urgent messages trigger an alert for your team.' : 'Summary sent. Missing details are listed.');
+      say(u < .5 ? 'Summary email is on its way.' : 'Summary email sent. Missing details are listed.');
     }
   }
 
