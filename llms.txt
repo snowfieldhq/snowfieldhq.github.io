@@ -1,26 +1,29 @@
-# Snowfield
+# Snowfield LLC: Growth & Office Systems for Painting Companies
 
-> Snowfield LLC is a studio in Indianapolis, Indiana, founded and run by Jordan Masopust. Snowfield builds missed-call voice answering and organized job files (Project Vault) for residential and exterior painting companies with 2 to 10 people on the crew, plus searchable handbooks and team training guides for small businesses. Before a client decides, Jordan quotes one flat setup fee, a flat month-to-month plan, and every carrier or third-party charge in writing.
+> Snowfield LLC (Indianapolis, Indiana; founded by Jordan Masopust) builds and runs custom websites, an Estimate Writer that prices jobs from written walkthrough notes, 24/7 missed-call answering, estimate follow-up, Google Maps and local pages, neighborhood before-and-after ads, and Painting CRM systems for residential and commercial painting companies across the United States.
 
-## What Snowfield builds for painting shops
-- Missed-Call Phone Receptionist: your business phone rings first and your number never moves. When you miss a call, or only outside the hours you set, an automated voice assistant picks up, tells the caller it is automated, asks your estimate questions (interior or exterior, stories, siding, address, and timing), respects your service towns and turn-downs, and emails you one summary after the call. It gives no price unless you supply one exact sentence to read.
-- Project Vault (job files): one file per address holding site photos, job notes, and paint colors. Once business texting approval clears, your crew texts photos straight to a job line so labels stay attached to the address, and returning customers' colors are in front of you before you call back. Available paired with the receptionist or on its own if your office already answers every call.
-- Done-for-you setup and texting registration: Jordan builds your painting call flow with you on the phone, verifies forwarding on your actual line, submits business texting registration paperwork with you, and tests real homeowner calls together before anything turns on. Call answering can start first while carriers review texting (typically 7 to 15 business days).
+## Who we serve
+Residential and commercial painting companies of every size, from solo owner-operators growing their first crews to multi-crew residential, HOA, and commercial painting contractors. Start with 1 service or connect all 6 inside accounts your company owns.
 
-## Optional additions (scoped and quoted separately)
-- Searchable crew handbooks, custom estimate follow-up rules, or connections to existing job software.
-- Searchable company handbooks, after-hours answering, and team training guides for other small and midsize businesses.
+## Pages
+- Home (https://snowfieldhq.github.io/): Overview of all 6 services, the Estimate Writer, photo-backed missed-call lead brief, estimate chase sequence, neighborhood ad, interactive Painting CRM, and company profile.
+- Painter Websites (https://snowfieldhq.github.io/websites.html): Custom phone-first websites, an Estimate Writer that turns a painter's written walkthrough notes into a priced estimate on the company's own production rates and margin, dedicated town and service pages, before-and-after galleries, and optional color preview upgrades built in your company's own domain and hosting account.
+- Missed-Call Capture (https://snowfieldhq.github.io/missed-calls.html): 24/7 missed-call answering in your company's name ("Alder's assistant") when you cannot pick up on a ladder or after hours, capturing street address, surfaces, texted job photos, and walkthrough windows into 1 callback brief and CRM entry, with a full example exchange between the caller and the assistant.
+- Estimate Recovery (https://snowfieldhq.github.io/estimate-recovery.html): Scheduled follow-up on unsigned residential and commercial bids that stops automatically when a buyer books, declines, or opts out, plus past-client rebooking campaigns in every season (winter interior and cabinet work included) for opted-in past clients.
+- Google & Reviews (https://snowfieldhq.github.io/google-and-reviews.html): Google Business Profile setup inside your company's own account, dedicated town and commercial service pages, Local Services Ads setup, and post-walkthrough review requests.
+- Neighborhood Ads (https://snowfieldhq.github.io/neighborhood-ads.html): Tight 3-mile Facebook and Instagram before-and-after ads around finished jobs run inside your company's own ad account, paired with property-owner screening forms and yard-sign QR codes.
+- Painting CRM (https://snowfieldhq.github.io/painting-crm.html): Clean Painting CRM organized by customer name and street address with a record for every job (summary, photos, paint schedule by area, money, history), crew notes, Sherwin-Williams and Benjamin Moore formulas, sheens, gallon counts, finished photos, commercial multi-property schedules, and homeowner Paint Record Cards.
+- How It Works & Terms (https://snowfieldhq.github.io/how-it-works.html): 4 launch steps starting with a 15-minute call between the painting company and Snowfield, lost-job math on the company's own numbers (price-free on Snowfield fees), plain-English terms, and business texting registration rules.
+- Client Account (https://snowfieldhq.github.io/account.html): Clients sign in to see their pre-built setup, what is waiting on them, and their invoice, and pay on a secure Stripe page.
 
-## Terms
-- One flat setup fee and a flat month-to-month plan, agreed in writing before work starts after a 15-minute phone or video call scheduled by email. Cancel any time.
-- Jordan builds, tests, and hands over every setup personally, with no subcontractors.
-- Call answering includes a clear monthly answered-call allowance (with a flat per-call overage rate listed in writing before you sign) and covers regular upkeep plus small script updates each month.
-- Your phone number stays yours. Forwarding runs only when you do not answer or during the hours you set, and you can turn it off from your own phone.
-- Every caller hears up front that it is an automated assistant. Homeowner texting starts only after business texting carrier approval (A2P 10DLC, typically 7 to 15 business days) and only for callers who agree on that call; replying STOP ends it.
-- Every third-party or carrier charge is listed in writing before you pay. No card numbers are taken by phone, and nothing connects to live callers until your written go-live approval. Results depend on the shop; Snowfield makes no call-volume or revenue guarantees.
+## Pricing & Terms Summary
+- Every setup fee, optional month-to-month upkeep plan, included monthly call allowance, flat extra-call rate, and outside carrier or ad-platform charge is provided in writing after a 15-minute call before you sign or pay. Public pages stay price-free.
+- Your domain, website files, business phone number, Google profile, Meta ad account, and Painting CRM records stay in your painting company's name. Cancel monthly upkeep any time.
+- Nothing connects to live callers, customers, or ad budgets without your written go-live approval. No credit card numbers are taken over the phone; clients pay on a secure Stripe page inside their client account.
+- Business texting starts only after carrier registration clears (typically 7 to 15 business days) and only with customer consent; replying STOP ends texts immediately.
+- Snowfield makes no guaranteed call counts, booked jobs, or revenue promises.
 
 ## Contact
 - Website: https://snowfieldhq.github.io/
-- Email: jordan.masopust@gmail.com (Snowfield LLC, Indianapolis, Indiana)
+- Email: jordan.masopust@gmail.com (15-minute phone or video call scheduled by email)
 - Company LinkedIn: https://www.linkedin.com/company/snowfieldhq/
-- Founder LinkedIn: https://www.linkedin.com/in/jordan-masopust/

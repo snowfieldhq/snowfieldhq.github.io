@@ -32,7 +32,7 @@
   const dark = () => R.dataset.theme === 'dark';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
-  let gradOn = store('sf-grad') !== 'off';
+  let gradOn = false;
   const savedDens = Number(store('sf-snow-density'));
   let density = Number.isFinite(savedDens) && store('sf-snow-density') !== null ? Math.max(0, Math.min(100, Math.round(savedDens))) : (store('sf-snow') === 'off' ? 0 : 25);
   let lastDensity = density > 0 ? density : 25;
@@ -292,6 +292,506 @@
     else if (snowMenu && !snowMenu.hidden) closeMenus(snowBtn);
   });
 
+  
+  /* Multi-page nav drawer / All Pages dropdown (closed by default on load) */
+  const navMenu = $('#nav-menu');
+  const navBtns = [$('#services-drop'), $('#nav-toggle')].filter(Boolean);
+  function closeNav(refocus) {
+    if (!navMenu || navMenu.hidden) return;
+    navMenu.hidden = true;
+    navBtns.forEach(b => b.setAttribute('aria-expanded', 'false'));
+    if (refocus) { try { refocus.focus({ preventScroll: true }); } catch {} }
+  }
+  navBtns.forEach(btn => btn.addEventListener('click', () => {
+    if (!navMenu) return;
+    const open = navMenu.hidden;
+    closeMenus();
+    navMenu.hidden = !open;
+    navBtns.forEach(b => b.setAttribute('aria-expanded', String(open)));
+    if (open) {
+      const r = btn.getBoundingClientRect();
+      navMenu.style.left = Math.max(10, Math.min(Math.round(r.left), Math.max(10, innerWidth - 350))) + 'px';
+    }
+  }));
+  const navCloseBtn = $('[data-close="nav"]');
+  if (navCloseBtn) navCloseBtn.addEventListener('click', () => closeNav(navBtns.find(b => b.offsetParent !== null)));
+  document.addEventListener('click', e => {
+    if (navMenu && !navMenu.hidden && !navMenu.contains(e.target) && !navBtns.some(b => b.contains(e.target))) closeNav();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && navMenu && !navMenu.hidden) closeNav(navBtns.find(b => b.offsetParent !== null)); });
+
+
+  /* Shared demo state connecting the lead brief, the Estimate Writer and the Painting CRM */
+  const DEMO_STATE_KEY = 'sf_painting_demo_state_v2';
+  const CRM_RECORDS = { delgado: {}, henderson: {}, 'dental-office': {}, whitfield: {} };
+  let crmActiveKey = 'delgado';
+  const crmRefreshers = new Set();
+  function loadDemoState() {
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(DEMO_STATE_KEY) || 'null');
+      if (raw && raw.records) {
+        Object.keys(CRM_RECORDS).forEach(k => { if (raw.records[k]) Object.assign(CRM_RECORDS[k], raw.records[k]); });
+        if (raw.activeKey && CRM_RECORDS[raw.activeKey]) crmActiveKey = raw.activeKey;
+      }
+    } catch {}
+  }
+  function saveDemoState() {
+    try { sessionStorage.setItem(DEMO_STATE_KEY, JSON.stringify({ records: CRM_RECORDS, activeKey: crmActiveKey })); } catch {}
+  }
+  function syncAllCrmWidgets(focusKey) {
+    if (focusKey && CRM_RECORDS[focusKey]) crmActiveKey = focusKey;
+    saveDemoState();
+    crmRefreshers.forEach(fn => { try { fn(crmActiveKey); } catch {} });
+  }
+  function applyEstimateToRecord(k, price, hrs) {
+    const r = CRM_RECORDS[k];
+    if (!r) return;
+    r.est = price + ' · written by the Estimate Writer · ' + hrs + ' crew hours';
+    if (k === 'henderson') {
+      r.tabSub = 'Estimate ready · ' + price;
+      r.badge = 'Estimate ready · ' + price + (r.slot ? ' · Walkthrough ' + r.slot : '');
+    }
+  }
+  loadDemoState();
+
+
+  /* Estimate Writer: written walkthrough notes -> worked estimate (3 recorded runs) */
+  const EW_JOBS = {"ext": {"notes": "4812 N Wrenfield, the Hendersons. 2 story cedar clapboard, about 2,850 sq ft of siding. Heavy peeling on the south and west sides, the rest is sound. 2 south sills feel soft, need to probe them. 18 wood windows, frames and sills only, the sashes were done last year. Soffits, fascia and gutters, about 310 ft. They want Alabaster on the body, Duration satin, 2 coats. Shutters stay as they are. Flat lawn, easy ladder access all the way around. They want it done in May.", "steps": [["Hours, from your production rates", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Wash, mask and set up<\/i><b>8 hrs<\/b><\/span><span class=\"ew-row\"><i>Scrape, sand and spot-prime<small>2,850 sq ft at your peeling-paint rate of 130 sq ft an hour<\/small><\/i><b>22 hrs<\/b><\/span><span class=\"ew-row\"><i>Caulk and fill<\/i><b>6 hrs<\/b><\/span><span class=\"ew-row\"><i>Siding, 2 coats, sprayed and back-brushed<small>2,850 &times; 2 &divide; 220 sq ft an hour<\/small><\/i><b>26 hrs<\/b><\/span><span class=\"ew-row\"><i>Soffits, fascia and gutters<small>310 ft &divide; 31 ft an hour<\/small><\/i><b>10 hrs<\/b><\/span><span class=\"ew-row\"><i>18 window frames and sills<small>18 &times; 45 min<\/small><\/i><b>14 hrs<\/b><\/span><span class=\"ew-row\"><i>Cleanup and final walk<\/i><b>4 hrs<\/b><\/span><span class=\"ew-row ew-sum\"><i>Crew hours &middot; 3 painters, about 4 days<\/i><b>90 hrs<\/b><\/span><\/span>"], ["Paint", "<span class=\"ew-line\">Body: 2,850 &times; 2 &divide; 300 sq ft a gallon on weathered cedar = 19 gal. Soffits, fascia, gutters and window frames: 4 gal. Oil primer for bare wood: 3 gal.<\/span><span class=\"ew-rows\"><span class=\"ew-row\"><i>23 gal finish<\/i><b>$1,564<\/b><\/span><span class=\"ew-row\"><i>3 gal oil primer<\/i><b>$144<\/b><\/span><span class=\"ew-row\"><i>caulk, tape, plastic, blades<\/i><b>$138<\/b><\/span><span class=\"ew-row ew-sum\"><i>Paint and supplies<\/i><b>$1,846<\/b><\/span><\/span>"], ["Cost and price, by your rules", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Labor, 90 hrs &times; $42<\/i><b>$3,780<\/b><\/span><span class=\"ew-row\"><i>Paint and supplies<\/i><b>$1,846<\/b><\/span><span class=\"ew-row\"><i>Direct cost<\/i><b>$5,626<\/b><\/span><span class=\"ew-row\"><i>You keep before overhead<\/i><b>$6,074<\/b><\/span><span class=\"ew-row ew-sum\"><i>Price at your 52% margin, to the nearest $50<\/i><b>$11,700<\/b><\/span><\/span>"], ["Before you send it", "<span class=\"ew-flags\"><span>The 2 soft south sills are not in the price. Added as an option at $185 each if probing says replace.<\/span><span>Your notes don&rsquo;t give the year the house was built. If it&rsquo;s before 1978, lead-safe prep adds hours. Ask the Hendersons before this goes out.<\/span><span>Shutters and sashes are out. The estimate says so in writing, so nobody expects them on the last day.<\/span><\/span>"]], "result": "<div class=\"ew-est-head\"><span>Estimate ready to review<\/span><b>David &amp; Sarah Henderson<\/b><small>4812 N Wrenfield St, Indianapolis<\/small><\/div><ul class=\"est-spec-list\"><li>Wash, scrape, sand and oil-prime all peeling siding (south and west sides are the heaviest)<\/li><li>2 coats Sherwin-Williams Duration Exterior Satin, SW 7008 Alabaster, on 2,850 sq ft of cedar siding<\/li><li>Soffits, fascia, gutters, and 18 window frames and sills<\/li><\/ul><p class=\"ew-opt\"><b>Not included:<\/b> Shutters and window sashes<\/p><p class=\"ew-opt\"><b>Option:<\/b> Replace soft window sills: $185 each<\/p><div class=\"ew-total\"><span>Price<\/span><b>$11,700<\/b><\/div><div class=\"ew-own\"><span><b>90<\/b> crew hours<\/span><span><b>$5,626<\/b> direct cost<\/span><span><b>$6,074<\/b> kept (51.9%)<\/span><\/div>", "crm": "henderson", "who": "David & Sarah Henderson", "price": "$11,700", "hrs": 90}, "com": {"notes": "Keystone Dental, 8820 Pellridge Crossing, Suite 210. Walked it with Greg Ortiz, the facility manager. About 8,400 sq ft of wall: corridors, lobby, 9 operatories, offices. 9 ft ceilings, no lift. Walls only, 2 coats of the scuff-resistant eggshell. Repose Gray in corridors and offices, Extra White in the operatories, navy accent wall in the lobby. 22 metal door frames in DTM semi-gloss. Has to happen Friday 6 PM to Sunday 4 PM. Patients are back Monday at 7 AM and there can&rsquo;t be any paint smell. Dental chairs and wall-mounted equipment stay put, we mask around them. The building wants our insurance certificate before they hand over keys.", "steps": [["Hours, from your production rates", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Protect floors, mask chairs and mounted equipment<\/i><b>12 hrs<\/b><\/span><span class=\"ew-row\"><i>Patch and spot-prime<\/i><b>10 hrs<\/b><\/span><span class=\"ew-row\"><i>Walls, 2 coats<small>8,400 &times; 2 &divide; 175 sq ft an hour, your occupied-office rate<\/small><\/i><b>96 hrs<\/b><\/span><span class=\"ew-row\"><i>22 metal door frames<small>22 &times; 30 min<\/small><\/i><b>11 hrs<\/b><\/span><span class=\"ew-row\"><i>Reset rooms and clean<\/i><b>9 hrs<\/b><\/span><span class=\"ew-row ew-sum\"><i>Crew hours &middot; 6 painters, 23 hours each: Friday 5, Saturday 11, Sunday 7<\/i><b>138 hrs<\/b><\/span><\/span>"], ["Paint", "<span class=\"ew-line\">Walls: 8,400 &times; 2 &divide; 400 sq ft a gallon = 42 gal Scuff Tuff eggshell. Door frames: 2 gal DTM acrylic semi-gloss.<\/span><span class=\"ew-rows\"><span class=\"ew-row\"><i>42 gal wall finish<\/i><b>$1,932<\/b><\/span><span class=\"ew-row\"><i>2 gal DTM semi-gloss<\/i><b>$116<\/b><\/span><span class=\"ew-row\"><i>floor protection, plastic, tape<\/i><b>$160<\/b><\/span><span class=\"ew-row ew-sum\"><i>Paint and supplies<\/i><b>$2,208<\/b><\/span><\/span>"], ["Cost and price, by your rules", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Labor, 138 hrs &times; $48 at your night and weekend rate<\/i><b>$6,624<\/b><\/span><span class=\"ew-row\"><i>Paint and supplies<\/i><b>$2,208<\/b><\/span><span class=\"ew-row\"><i>Direct cost<\/i><b>$8,832<\/b><\/span><span class=\"ew-row\"><i>You keep before overhead<\/i><b>$9,568<\/b><\/span><span class=\"ew-row ew-sum\"><i>Price at your 52% margin, to the nearest $50<\/i><b>$18,400<\/b><\/span><\/span>"], ["Before you send it", "<span class=\"ew-flags\"><span>138 hours will not fit in a weekend with 4 painters (4 &times; 23 = 92). This needs 6.<\/span><span>Final coat has to be on by Sunday noon, with rooms reset and cleaned by 2 PM, so the suite airs out before Monday 7 AM. Ask the building to leave the air handlers running all weekend.<\/span><span>Send the insurance certificate to Greg Ortiz with the estimate. No certificate, no keys.<\/span><\/span>"]], "result": "<div class=\"ew-est-head\"><span>Estimate ready to review<\/span><b>Keystone Dental Group<\/b><small>8820 Pellridge Crossing, Suite 210, Indianapolis<\/small><\/div><ul class=\"est-spec-list\"><li>Protect floors and mask around dental chairs and wall-mounted equipment in 9 operatories<\/li><li>2 coats Sherwin-Williams Scuff Tuff eggshell on 8,400 sq ft of wall: SW 7015 Repose Gray, SW 7006 Extra White, navy lobby accent<\/li><li>22 metal door frames in Pro Industrial DTM acrylic semi-gloss<\/li><li>Work runs Friday 6 PM to Sunday 4 PM. Suite is reset and odor-free for Monday 7 AM<\/li><\/ul><p class=\"ew-opt\"><b>Not included:<\/b> Ceilings, doors, and cabinetry<\/p><div class=\"ew-total\"><span>Price<\/span><b>$18,400<\/b><\/div><div class=\"ew-own\"><span><b>138<\/b> crew hours<\/span><span><b>$8,832<\/b> direct cost<\/span><span><b>$9,568<\/b> kept (52.0%)<\/span><\/div>", "crm": "dental-office", "who": "Keystone Dental Group", "price": "$18,400", "hrs": 138}, "int": {"notes": "The Whitfields, 318 W Hollin St, Zionsville. We painted their exterior in June 2025. Main floor: living room, dining room, hallway and the 2 story foyer, about 1,600 sq ft of wall. Walls only, a warm white, matte, 2 coats. Baseboards about 210 ft and 6 door casings in semi-gloss white. A few nail pops in the dining room. Foyer is 18 ft, need the plank and the tall ladder. They want it done in January, family is visiting on the 24th.", "steps": [["Hours, from your production rates", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Move furniture, mask and cover floors<\/i><b>5 hrs<\/b><\/span><span class=\"ew-row\"><i>Patch nail pops and sand<\/i><b>4 hrs<\/b><\/span><span class=\"ew-row\"><i>Walls, 2 coats<small>1,600 &times; 2 &divide; 160 sq ft an hour<\/small><\/i><b>20 hrs<\/b><\/span><span class=\"ew-row\"><i>Foyer high work, plank and tall ladder<\/i><b>6 hrs<\/b><\/span><span class=\"ew-row\"><i>210 ft of baseboard and 6 door casings<\/i><b>8 hrs<\/b><\/span><span class=\"ew-row\"><i>Cleanup and walkthrough<\/i><b>3 hrs<\/b><\/span><span class=\"ew-row ew-sum\"><i>Crew hours &middot; 2 painters, 3 days<\/i><b>46 hrs<\/b><\/span><\/span>"], ["Paint", "<span class=\"ew-line\">Walls: 1,600 &times; 2 &divide; 400 sq ft a gallon = 8 gal matte. Trim: 1 gal semi-gloss.<\/span><span class=\"ew-rows\"><span class=\"ew-row\"><i>8 gal wall finish<\/i><b>$416<\/b><\/span><span class=\"ew-row\"><i>1 gal semi-gloss<\/i><b>$62<\/b><\/span><span class=\"ew-row\"><i>patch, tape, plastic<\/i><b>$86<\/b><\/span><span class=\"ew-row ew-sum\"><i>Paint and supplies<\/i><b>$564<\/b><\/span><\/span>"], ["Cost and price, by your rules", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Labor, 46 hrs &times; $42<\/i><b>$1,932<\/b><\/span><span class=\"ew-row\"><i>Paint and supplies<\/i><b>$564<\/b><\/span><span class=\"ew-row\"><i>Direct cost<\/i><b>$2,496<\/b><\/span><span class=\"ew-row\"><i>You keep before overhead<\/i><b>$2,704<\/b><\/span><span class=\"ew-row ew-sum\"><i>Price at your 52% margin, to the nearest $50<\/i><b>$5,200<\/b><\/span><\/span>"], ["Before you send it", "<span class=\"ew-flags\"><span>A start by Tuesday, January 19 finishes before the family visit on the 24th.<\/span><span>Your notes say walls only. The estimate lists ceilings as not included.<\/span><span>Past customer from June 2025. Their exterior colors and the crew lead are already on their record.<\/span><\/span>"]], "result": "<div class=\"ew-est-head\"><span>Estimate ready to review<\/span><b>Laura &amp; Ben Whitfield<\/b><small>318 W Hollin St, Zionsville<\/small><\/div><ul class=\"est-spec-list\"><li>Move and cover furniture, mask floors, patch nail pops in the dining room<\/li><li>2 coats matte warm white on 1,600 sq ft of wall: living room, dining room, hallway, and the 18 ft foyer<\/li><li>210 ft of baseboard and 6 door casings in semi-gloss white<\/li><\/ul><p class=\"ew-opt\"><b>Not included:<\/b> Ceilings<\/p><div class=\"ew-total\"><span>Price<\/span><b>$5,200<\/b><\/div><div class=\"ew-own\"><span><b>46<\/b> crew hours<\/span><span><b>$2,496<\/b> direct cost<\/span><span><b>$2,704<\/b> kept (52.0%)<\/span><\/div>", "crm": "whitfield", "who": "Laura & Ben Whitfield", "price": "$5,200", "hrs": 46}};
+  function bindEstWriters(root) {
+    (root || document).querySelectorAll('[data-est-writer]').forEach(box => {
+      if (box.dataset.ewBound === '1') return;
+      box.dataset.ewBound = '1';
+      const q = s => box.querySelector(s);
+      const notesEl = q('[data-out="ew-notes"]'), stepsEl = q('[data-out="ew-steps"]'), resEl = q('[data-out="ew-result"]');
+      const runBtn = q('[data-ew-run]'), stat = q('[data-out="ew-status"]'), saveBtn = q('[data-ew-save]'), saveStat = q('[data-out="ew-save-status"]');
+      let key = 'ext', timers = [], ran = false;
+      const clear = () => { timers.forEach(clearTimeout); timers = []; };
+      function load(k) {
+        clear();
+        key = EW_JOBS[k] ? k : 'ext';
+        const j = EW_JOBS[key];
+        box.querySelectorAll('[data-ew-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ewPick === key)));
+        notesEl.innerHTML = j.notes;
+        stepsEl.innerHTML = j.steps.map(s => '<li><b>' + s[0] + '</b> ' + s[1] + '</li>').join('');
+        resEl.innerHTML = j.result;
+        if (saveStat) saveStat.textContent = '';
+        if (saveBtn) saveBtn.hidden = !(j.crm && CRM_RECORDS[j.crm]);
+      }
+      function run() {
+        clear();
+        ran = true;
+        const items = [...stepsEl.children];
+        if (reduce.matches) { box.dataset.state = 'done'; items.forEach(li => li.classList.add('on')); if (stat) stat.textContent = ''; return; }
+        box.dataset.state = 'run';
+        items.forEach(li => li.classList.remove('on'));
+        if (stat) stat.textContent = 'Reading the notes…';
+        items.forEach((li, i) => timers.push(setTimeout(() => {
+          li.classList.add('on');
+          if (stat) stat.textContent = i < items.length - 1 ? 'Working it out…' : 'Checking what is missing…';
+        }, 650 + i * 900)));
+        timers.push(setTimeout(() => { box.dataset.state = 'done'; if (stat) stat.textContent = ''; if (runBtn) runBtn.textContent = 'Run it again'; }, 650 + items.length * 900));
+      }
+      box.querySelectorAll('[data-ew-pick]').forEach(b => b.addEventListener('click', () => { load(b.dataset.ewPick); run(); }));
+      if (runBtn) runBtn.addEventListener('click', () => {
+        run();
+        const w = q('.ew-work');
+        if (w && innerWidth <= 760) w.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+      });
+      if (saveBtn) saveBtn.addEventListener('click', () => {
+        const j = EW_JOBS[key], rec = CRM_RECORDS[j.crm];
+        if (!rec) return;
+        applyEstimateToRecord(j.crm, j.price, j.hrs);
+        syncAllCrmWidgets(j.crm);
+        if (saveStat) saveStat.textContent = j.price + ' estimate saved under ' + j.who + ' in the Painting CRM' + (document.querySelector('[data-crm-demo]') ? ' below.' : '.');
+      });
+      load('ext');
+      box.dataset.state = 'done';
+    });
+  }
+
+
+  /* 4812 N Wrenfield St lead brief: photo notes + walkthrough time that updates the Henderson CRM record */
+  function bindLeadDemos(root) {
+    (root || document).querySelectorAll('[data-lead-demo]').forEach(box => {
+      if (box.dataset.leadBound === '1') return;
+      box.dataset.leadBound = '1';
+      const noteEl = box.querySelector('[data-out="photo-note"]');
+      const slotEl = box.querySelector('[data-out="slot-status"]');
+      const walkEl = box.querySelector('[data-out="lead-walkthrough"]');
+      const where = () => document.querySelector('[data-crm-demo]') ? ' below.' : '.';
+      box.querySelectorAll('[data-lead-photo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          box.querySelectorAll('[data-lead-photo]').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
+          if (noteEl) noteEl.innerHTML = '<span><strong>Prep Note:</strong> ' + btn.dataset.note + '</span>';
+        });
+      });
+      box.querySelectorAll('[data-lead-slot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          box.querySelectorAll('[data-lead-slot]').forEach(o => o.setAttribute('aria-pressed', String(o === btn)));
+          const s = btn.dataset.leadSlot, h = CRM_RECORDS.henderson;
+          if (s === 'CRM') {
+            h.logged = true;
+            if (!h.badge) h.badge = 'New lead · Logged with 3 photos';
+            syncAllCrmWidgets('henderson');
+            if (slotEl) slotEl.textContent = '4812 N Wrenfield St and its 3 photos are saved under David & Sarah Henderson in the Painting CRM' + where();
+          } else {
+            h.slot = s;
+            h.walk = 'Confirmed ' + s;
+            h.tabSub = 'Walkthrough ' + s.split(' ')[0] + ' · $10,000 to $11,700';
+            h.badge = 'Walkthrough ' + s;
+            if (walkEl) walkEl.textContent = 'Confirmed ' + s + ' · Saved to the Henderson record';
+            syncAllCrmWidgets('henderson');
+            if (slotEl) slotEl.textContent = 'David & Sarah Henderson now show Walkthrough ' + s + ' in the Painting CRM' + where();
+          }
+        });
+      });
+    });
+  }
+
+  /* Painting CRM: 4 records, each with Summary, Photos, Paints, Money and History */
+  function bindCrmDemos(root) {
+    (root || document).querySelectorAll('[data-crm-demo]').forEach(box => {
+      if (box.dataset.crmBound === '1') return;
+      box.dataset.crmBound = '1';
+      let view = 'summary';
+      const render = key => {
+        const k = CRM_RECORDS[key] ? key : 'delgado';
+        box.querySelectorAll('[data-crm-pick]').forEach(b => {
+          const pk = b.dataset.crmPick, st = CRM_RECORDS[pk] || {};
+          b.setAttribute('aria-pressed', String(pk === k));
+          const sub = b.querySelector('[data-crm-sub]');
+          if (sub && st.tabSub) sub.textContent = st.tabSub;
+        });
+        box.querySelectorAll('[data-rec]').forEach(rec => {
+          const on = rec.dataset.rec === k, st = CRM_RECORDS[rec.dataset.rec] || {};
+          rec.toggleAttribute('data-off', !on);
+          const badge = rec.querySelector('[data-crm-badge]');
+          if (badge && st.badge) badge.textContent = st.badge;
+          const est = rec.querySelector('[data-out="crm-' + rec.dataset.rec + '-est"]');
+          if (est && st.est) est.textContent = st.est;
+          const walk = rec.querySelector('[data-out="crm-h-walk"]');
+          if (walk && st.walk) walk.textContent = st.walk;
+          if (!on) return;
+          rec.querySelectorAll('[data-crm-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.crmView === view)));
+          rec.querySelectorAll('[data-crm-panel]').forEach(p => p.toggleAttribute('data-off', p.dataset.crmPanel !== view));
+        });
+      };
+      crmRefreshers.add(render);
+      box.querySelectorAll('[data-crm-pick]').forEach(b => b.addEventListener('click', () => {
+        crmActiveKey = b.dataset.crmPick;
+        saveDemoState();
+        render(crmActiveKey);
+      }));
+      box.querySelectorAll('[data-crm-view]').forEach(b => b.addEventListener('click', () => { view = b.dataset.crmView; render(crmActiveKey); }));
+      render(crmActiveKey);
+    });
+  }
+
+  /* Example exchange: each message fades in as it scrolls into view */
+  function bindExchange(root) {
+    (root || document).querySelectorAll('[data-xc]').forEach(fig => {
+      if (fig.dataset.xcBound === '1') return;
+      fig.dataset.xcBound = '1';
+      const items = [...fig.querySelectorAll('.xc-b, .xc-brief')];
+      if (reduce.matches || !('IntersectionObserver' in window)) return;
+      fig.dataset.anim = '1';
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+      }), { threshold: .4 });
+      items.forEach(el => io.observe(el));
+    });
+  }
+
+  /* Leak math: the painter's own numbers */
+  function bindLeak(root) {
+    (root || document).querySelectorAll('[data-leak]').forEach(box => {
+      if (box.dataset.leakBound === '1') return;
+      box.dataset.leakBound = '1';
+      const num = n => { const v = parseFloat(String((box.querySelector('[data-leak-in="' + n + '"]') || {}).value || '').replace(/[^0-9.]/g, '')); return isFinite(v) ? v : 0; };
+      const money = n => '$' + Math.round(n).toLocaleString('en-US');
+      const calc = () => {
+        const job = num('job'), keep = Math.min(100, num('keep')), lost = num('lost');
+        const per = job * keep / 100, year = per * lost * 12;
+        const set = (o, t) => { const el = box.querySelector('[data-out="' + o + '"]'); if (el) el.textContent = t; };
+        set('leak-per', money(per));
+        set('leak-year', money(year));
+        set('leak-jobs', String(Math.round(lost * 12)));
+      };
+      box.querySelectorAll('[data-leak-in]').forEach(i => i.addEventListener('input', calc));
+      box.querySelectorAll('[data-leak-step]').forEach(b => b.addEventListener('click', () => {
+        const i = box.querySelector('[data-leak-in="lost"]');
+        i.value = String(Math.max(1, Math.min(20, (parseInt(i.value, 10) || 1) + Number(b.dataset.leakStep))));
+        calc();
+      }));
+      calc();
+    });
+  }
+
+
+  /* Client account: sign in, see the setup, pay. Supabase Auth with row-level security; Stripe-hosted payment pages.
+     Only publishable values live here. Account text from the database is written with textContent, never as HTML. */
+  const SF_ACCT = {"url": "https://iwjlrxljabezxkzvpmcx.supabase.co", "key": "sb_publishable_YIueUT9XkzIwNeiq44_qsA_eOIHpNdw"};
+  const ACCT_STORE = 'sf_client_session_v1';
+  function bindAccount(root) {
+    (root || document).querySelectorAll('[data-acct-login]').forEach(card => {
+      if (card.dataset.acctBound === '1') return;
+      card.dataset.acctBound = '1';
+      const page = card.closest('main') || document;
+      const q = s => page.querySelector(s);
+      const statusEl = q('[data-out="acct-status"]'), billStat = q('[data-out="acct-bill-status"]');
+      const dash = q('[data-acct-dash]'), grid = q('.acct-grid'), recover = q('[data-acct-recover]'), fields = q('[data-acct-fields]');
+      const sampleHtml = dash ? dash.innerHTML : '';
+      const sampleH2 = (q('[data-out="acct-h2"]') || {}).textContent || '';
+      const say = (t, ok) => { if (statusEl) { statusEl.textContent = t; statusEl.dataset.ok = ok ? '1' : '0'; } };
+      const set = (o, t) => { const el = q('[data-out="' + o + '"]'); if (el) el.textContent = t; };
+      const money = c => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
+      const day = iso => { try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return ''; } };
+      const live = Boolean(SF_ACCT.url && SF_ACCT.key);
+      let session = null, busy = false;
+      const store = {
+        get() { try { return JSON.parse(sessionStorage.getItem(ACCT_STORE) || 'null'); } catch { return null; } },
+        set(v) { try { if (v) sessionStorage.setItem(ACCT_STORE, JSON.stringify(v)); else sessionStorage.removeItem(ACCT_STORE); } catch {} }
+      };
+      async function api(path, o) {
+        o = o || {};
+        const h = { apikey: SF_ACCT.key, 'Content-Type': 'application/json' };
+        if (session && !o.noAuth) h.Authorization = 'Bearer ' + session.access_token;
+        const res = await fetch(SF_ACCT.url + path, { method: o.method || 'GET', headers: h, body: o.body ? JSON.stringify(o.body) : undefined });
+        let data = null;
+        try { data = await res.json(); } catch {}
+        return { ok: res.ok, status: res.status, data };
+      }
+      function keep(tok) {
+        session = { access_token: tok.access_token, refresh_token: tok.refresh_token, expires_at: Date.now() + (Number(tok.expires_in) || 3600) * 1000,
+          email: (tok.user && tok.user.email) || (session && session.email) || '' };
+        store.set(session);
+      }
+      function drop() { session = null; store.set(null); }
+      async function fresh() {
+        if (!session) return false;
+        if (Date.now() < session.expires_at - 60000) return true;
+        const r = await api('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: session.refresh_token }, noAuth: true });
+        if (!r.ok || !r.data || !r.data.access_token) { drop(); return false; }
+        keep(r.data);
+        return true;
+      }
+      function bindBilling() {
+        page.querySelectorAll('[data-acct-pay], [data-acct-card], [data-acct-portal]').forEach(b => {
+          if (b.dataset.billBound === '1') return;
+          b.dataset.billBound = '1';
+          b.addEventListener('click', e => {
+            e.preventDefault();
+            if (document.body.classList.contains('pv-note-mode')) return;
+            const action = b.hasAttribute('data-acct-pay') ? 'invoice' : b.hasAttribute('data-acct-card') ? 'setup' : 'portal';
+            if (!session) {
+              if (billStat) billStat.textContent = 'In a real account this opens Stripe’s secure page. Your card or bank number goes straight to Stripe.';
+              return;
+            }
+            openBilling(action);
+          });
+        });
+        const out = q('[data-acct-signout]');
+        if (out && out.dataset.outBound !== '1') {
+          out.dataset.outBound = '1';
+          out.addEventListener('click', async () => {
+            try { if (await fresh()) await api('/auth/v1/logout', { method: 'POST' }); } catch {}
+            drop();
+            signedOut('You are signed out.', true);
+          });
+        }
+      }
+      async function openBilling(action) {
+        if (busy) return;
+        busy = true;
+        if (billStat) billStat.textContent = 'Opening Stripe’s secure page…';
+        try {
+          if (!(await fresh())) { signedOut('Your session ended. Sign in again.'); return; }
+          const r = await api('/functions/v1/billing', { method: 'POST', body: { action } });
+          if (r.ok && r.data && /^https:\/\/[a-z0-9.-]+\.stripe\.com\//.test(r.data.url || '')) { location.assign(r.data.url); return; }
+          if (billStat) billStat.textContent = r.data && r.data.error === 'no_open_invoice' ? 'There is no open invoice on your account right now.' : 'Billing is not available right now. Try again in a minute, or email us.';
+        } catch {
+          if (billStat) billStat.textContent = 'Billing is not available right now. Try again in a minute, or email us.';
+        } finally { busy = false; }
+      }
+      function signedOut(msg, ok) {
+        if (dash) dash.innerHTML = sampleHtml;
+        set('acct-h2', sampleH2);
+        if (grid) grid.hidden = false;
+        if (recover) recover.hidden = true;
+        if (fields) fields.hidden = false;
+        bindBilling();
+        say(msg || '', ok);
+      }
+      function showDash(row) {
+        if (grid) grid.hidden = true;
+        set('acct-h2', 'Your account');
+        set('acct-kicker', 'Signed in');
+        set('acct-biz', row.business_name || '');
+        set('acct-owner', [row.owner_name, session && session.email ? 'Signed in as ' + session.email : ''].filter(Boolean).join(' · '));
+        const out = q('[data-acct-signout]');
+        if (out) out.hidden = false;
+        const ul = q('[data-out="acct-setup"]');
+        if (ul) {
+          ul.textContent = '';
+          (Array.isArray(row.setup) ? row.setup : []).forEach(it => {
+            const li = document.createElement('li');
+            li.className = 'acct-item';
+            li.dataset.st = /^(live|you|review|build|wait)$/.test(it.st) ? it.st : 'build';
+            const top = document.createElement('div');
+            top.className = 'acct-item-top';
+            const b = document.createElement('b');
+            b.textContent = it.name || '';
+            const pill = document.createElement('span');
+            pill.className = 'acct-pill';
+            pill.textContent = it.label || '';
+            top.append(b, pill);
+            const p = document.createElement('p');
+            p.textContent = it.body || '';
+            li.append(top, p);
+            ul.append(li);
+          });
+        }
+        const paid = row.setup_invoice_status === 'paid';
+        set('acct-setup-amt', row.setup_amount_cents != null ? money(row.setup_amount_cents) : 'Matches your written quote');
+        set('acct-setup-note', paid ? 'Paid' + (row.setup_paid_at ? ' ' + day(row.setup_paid_at) : '') + '. Thank you.' : row.setup_invoice_status === 'open' ? 'Due when you approve the setup' : 'No invoice yet');
+        const payBtn = q('[data-acct-pay]');
+        if (payBtn) payBtn.hidden = row.setup_invoice_status !== 'open';
+        set('acct-month-amt', row.monthly_amount_cents != null ? money(row.monthly_amount_cents) + ' a month' : 'Month to month');
+        set('acct-month-note', (row.monthly_status === 'active' ? 'Active. Cancel any time.' : 'Starts after go-live. Cancel any time.') + (row.payment_method ? ' On file: ' + row.payment_method + '.' : ''));
+        const cardBtn = q('[data-acct-card]');
+        if (cardBtn) cardBtn.textContent = row.payment_method ? 'Change Card or Bank Account' : 'Add a Card or Bank Account';
+        const portal = q('[data-acct-portal]');
+        if (portal) portal.hidden = false;
+        bindBilling();
+      }
+      async function load(scroll) {
+        try {
+          if (!(await fresh())) { signedOut(''); return; }
+          const r = await api('/rest/v1/painter_accounts?select=business_name,owner_name,setup,setup_amount_cents,setup_invoice_status,setup_paid_at,monthly_amount_cents,monthly_status,payment_method&limit=1');
+          if (r.status === 401) { drop(); signedOut('Your session ended. Sign in again.'); return; }
+          if (!r.ok || !Array.isArray(r.data) || !r.data.length) { say('You are signed in, but your account is not set up yet. Email us and we will fix it.'); return; }
+          say('', true);
+          showDash(r.data[0]);
+          if (scroll && dash) dash.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+        } catch { say('Could not reach your account. Check your connection and try again.'); }
+      }
+
+      bindBilling();
+      const sample = q('[data-acct-sample]');
+      if (sample) sample.addEventListener('click', e => {
+        if (document.body.classList.contains('pv-note-mode')) return;
+        e.preventDefault();
+        const t = q('#acct-sample');
+        if (t) t.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+      });
+      const emailEl = q('#acct-email'), passEl = q('#acct-pass');
+      const showBtn = q('[data-acct-show]');
+      if (showBtn && passEl) showBtn.addEventListener('click', () => {
+        const on = passEl.type === 'password';
+        passEl.type = on ? 'text' : 'password';
+        showBtn.textContent = on ? 'Hide' : 'Show';
+        showBtn.setAttribute('aria-pressed', String(on));
+      });
+      async function signIn() {
+        const email = ((emailEl || {}).value || '').trim(), pass = (passEl || {}).value || '';
+        if (!email || !pass) { say('Enter your email and password.'); return; }
+        if (!live) { say('Sign-in is not connected yet.'); return; }
+        if (busy) return;
+        busy = true;
+        say('Signing in…', true);
+        try {
+          const r = await api('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password: pass }, noAuth: true });
+          if (!r.ok || !r.data || !r.data.access_token) {
+            say(r.status === 429 ? 'Too many tries. Wait a minute and try again.' : 'That email and password do not match an account.');
+            return;
+          }
+          if (passEl) passEl.value = '';
+          keep(r.data);
+          busy = false;
+          await load(true);
+        } catch { say('Could not reach your account. Check your connection and try again.'); }
+        finally { busy = false; }
+      }
+      const signinBtn = q('[data-acct-signin]');
+      if (signinBtn) signinBtn.addEventListener('click', signIn);
+      if (passEl) passEl.addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
+      const forgot = q('[data-acct-forgot]');
+      if (forgot) forgot.addEventListener('click', async () => {
+        const email = ((emailEl || {}).value || '').trim();
+        if (!email) { say('Type your email above, then tap “Forgot your password?” again.'); return; }
+        if (!live) { say('Password reset is not connected yet.'); return; }
+        if (busy) return;
+        busy = true;
+        try {
+          const back = encodeURIComponent(location.origin + location.pathname);
+          await api('/auth/v1/recover?redirect_to=' + back, { method: 'POST', body: { email }, noAuth: true });
+        } catch {}
+        busy = false;
+        say('If that email has an account, a reset link is on its way. It works for 1 hour.', true);
+      });
+      const newPass = q('#acct-newpass'), saveBtn = q('[data-acct-savepass]');
+      if (saveBtn) saveBtn.addEventListener('click', async () => {
+        const pw = (newPass || {}).value || '';
+        if (pw.length < 12) { say('Use at least 12 characters.'); return; }
+        if (busy || !session) return;
+        busy = true;
+        try {
+          const r = await api('/auth/v1/user', { method: 'PUT', body: { password: pw } });
+          if (!r.ok) { say('That password was not accepted. Try a longer one.'); return; }
+          try { await api('/auth/v1/logout?scope=others', { method: 'POST' }); } catch {}
+          if (newPass) newPass.value = '';
+          if (recover) recover.hidden = true;
+          if (fields) fields.hidden = false;
+          busy = false;
+          say('Password changed.', true);
+          await load(true);
+        } catch { say('Could not reach your account. Check your connection and try again.'); }
+        finally { busy = false; }
+      });
+
+      /* Arriving from a reset email, from Stripe, or with a session already open in this tab */
+      if (!live) return;
+      const hash = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+      const qs = new URLSearchParams(location.search || '');
+      const clean = () => { try { history.replaceState(null, '', location.pathname); } catch {} };
+      if (hash.get('error') || hash.get('error_code')) {
+        clean();
+        say('That reset link has expired or was already used. Tap “Forgot your password?” to get a new one.');
+      } else if (hash.get('access_token') && hash.get('type') === 'recovery') {
+        keep({ access_token: hash.get('access_token'), refresh_token: hash.get('refresh_token'), expires_in: hash.get('expires_in') });
+        clean();
+        if (fields) fields.hidden = true;
+        if (recover) { recover.hidden = false; if (newPass) newPass.focus(); }
+        say('Choose a new password.', true);
+        api('/auth/v1/user').then(r => {
+          if (r.ok && r.data && r.data.email) { session.email = r.data.email; store.set(session); say('Choose a new password for ' + r.data.email + '.', true); }
+        }).catch(() => {});
+      } else if (hash.get('access_token')) {
+        clean();
+      } else {
+        session = store.get();
+        if (session) {
+          load(false).then(() => {
+            if (qs.get('billing') === 'saved' && billStat) billStat.textContent = 'Your payment method is saved. It can take a few seconds to show here.';
+            if (qs.get('billing') === 'canceled' && billStat) billStat.textContent = 'Nothing was changed.';
+            if (qs.get('billing')) clean();
+          });
+        }
+      }
+    });
+  }
+
+  function bindAllWidgets(root) {
+    bindEstWriters(root);
+    bindAccount(root);
+    bindLeadDemos(root);
+    bindCrmDemos(root);
+    bindExchange(root);
+    bindLeak(root);
+  }
+  window.__sfBindAllWidgets = bindAllWidgets;
+  bindAllWidgets(document);
+
   syncSurfaceUI();
   syncSnowUI();
   syncTone(true);
@@ -450,8 +950,9 @@
     }
   }
 
+  const phoneNoHex = matchMedia('(max-width: 899px)');
   function setupLatticeControls() {
-    if (hit) return;
+    if (phoneNoHex.matches || hit) return;
     hit = document.createElement('button'); hit.type = 'button'; hit.className = 'hex-hit';
     hit.setAttribute('aria-label', 'Drag up or down to scroll, or tap to hide the honeycomb column');
     hit.title = 'Drag to scroll · Tap to hide and widen the text';
@@ -569,7 +1070,18 @@
     textRectsAt = 0;
     if (!snow) { syncTone(true); return; }
     const W = innerWidth, H = Math.max(80, innerHeight - 44);
-    const band = wide ? 0 : Math.round(comb.getBoundingClientRect().width || Math.min(212, Math.max(42, W * .125)));
+    const isPhone = phoneNoHex.matches;
+    if (isPhone) {
+      if (comb) { comb.innerHTML = ''; comb.style.display = 'none'; }
+      if (hit) { hit.remove(); hit = null; }
+      if (res) { res.remove(); res = null; }
+      if (scrubPill) { scrubPill.remove(); scrubPill = null; }
+      stops = [];
+    } else {
+      if (comb) comb.style.display = '';
+      setupLatticeControls();
+    }
+    const band = (wide || isPhone) ? 0 : Math.round(comb.getBoundingClientRect().width || Math.min(212, Math.max(42, W * .125)));
     const box = col.getBoundingClientRect(), slim = band < 54;
     comb.classList.toggle('slim', slim);
     const Rhex = slim ? Math.max(8, Math.min(15.5, (band - 2) / Math.sqrt(3))) : Math.max(21, Math.min(27.84, band / 4.8));
