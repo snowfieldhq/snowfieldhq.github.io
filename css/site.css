@@ -1224,3 +1224,18 @@ img { max-width: 100%; }
 
 
 .talk .talk-chips { margin: 2px 0 20px; }
+
+/* Real button controls only; status readouts stay flat labels */
+.crm-task-btn { display: flex; align-items: flex-start; gap: 8px; width: 100%; margin: 0; padding: 5px 4px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.crm-task-btn:hover { background: var(--ice-tint); }
+.crm-task-btn:focus-visible, .crm-tile:focus-visible { outline: 2px solid var(--paint-navy); outline-offset: 2px; }
+.crm-tasks li { padding: 0; }
+.crm-tile { display: flex; flex-direction: column; gap: 1px; width: 100%; margin: 0; padding: 7px 9px; border: 0; border-left: 3px solid var(--paint-navy); border-radius: 0 6px 6px 0; background: var(--panel); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.crm-board li:nth-child(2) .crm-tile { border-left-color: var(--paint-clay); }
+.crm-board li:nth-child(3) .crm-tile { border-left-color: var(--paint-sage); }
+.crm-board li:nth-child(4) .crm-tile { border-left-color: var(--paint-rose); }
+.crm-board li { padding: 0; background: transparent; }
+.crm-tile:hover { background: var(--ice-tint); }
+.crm-tile[aria-pressed="true"] { background: var(--ice-tint); box-shadow: inset 0 0 0 1.5px var(--ctl-ice-rim); }
+.crm-stage-badge { background: none; border: 0; border-radius: 0; padding: 0 0 0 10px; border-left: 3px solid var(--paint-sage); cursor: default; user-select: text; }
+.crm-ch, .crm-pipe li { cursor: default; }

@@ -462,6 +462,7 @@
           const sub = b.querySelector('[data-crm-sub]');
           if (sub && st.tabSub) sub.textContent = st.tabSub;
         });
+        box.querySelectorAll('[data-crm-tile]').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.crmTile === k)));
         box.querySelectorAll('[data-rec]').forEach(rec => {
           const on = rec.dataset.rec === k, st = CRM_RECORDS[rec.dataset.rec] || {};
           rec.toggleAttribute('data-off', !on);
@@ -483,6 +484,17 @@
         render(crmActiveKey);
       }));
       box.querySelectorAll('[data-crm-view]').forEach(b => b.addEventListener('click', () => { view = b.dataset.crmView; render(crmActiveKey); }));
+      box.querySelectorAll('[data-crm-tile]').forEach(b => b.addEventListener('click', () => {
+        crmActiveKey = b.dataset.crmTile;
+        saveDemoState();
+        render(crmActiveKey);
+      }));
+      box.querySelectorAll('.crm-task-btn').forEach(b => b.addEventListener('click', () => {
+        const done = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', String(done));
+        b.parentElement.classList.toggle('is-done', done);
+        b.parentElement.classList.toggle('is-open', !done);
+      }));
       render(crmActiveKey);
     });
   }
