@@ -1,0 +1,531 @@
+/* Scoped layout and components for Snowfield Sales Partner Brief (extends ../css/site.css) */
+.pb-page .hero { padding-top: clamp(2.1rem, 6vh, 3.8rem); }
+.pb-page h1 { max-width: 18.5em; }
+.pb-page .lede { max-width: 43em; }
+
+/* Editorial illustration card ("Do you do walls?") */
+.walls-fig {
+  margin: 0 0 1.35rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel);
+  box-shadow: var(--ctl-sh);
+  hanging-punctuation: none;
+}
+.walls-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+  background: #FAF9FC;
+}
+.walls-cap {
+  padding: 12px 16px;
+  border-top: 1px solid var(--rule);
+  background: var(--panel);
+  font: 400 .94rem/1.5 var(--sans);
+  color: var(--ink);
+}
+.walls-cap strong { color: var(--head); font-weight: 700; }
+
+/* Subgrid-aligned comparison & founding-partner cards */
+.pb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pb-list li {
+  position: relative;
+  padding-left: 18px;
+  font: 400 .93rem/1.48 var(--sans);
+  color: var(--ink);
+}
+.pb-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .44em;
+  width: 8px;
+  height: 9px;
+  background: var(--card-accent, var(--ice));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.pb-list strong { color: var(--head); font-weight: 600; }
+
+.pb-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.pb-cards .pv-card {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 12px;
+  padding: 18px 18px 17px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
+  min-width: 0;
+  box-shadow: var(--ctl-sh);
+}
+
+/* Fit-finding opener specimen */
+.opener-card {
+  margin: 1.35rem 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--ctl-ice-rim);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--ctl-sh);
+  hanging-punctuation: none;
+}
+.opener-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+}
+.opener-lbl {
+  font: 700 .8rem/1.2 var(--sans);
+  color: var(--ice);
+  letter-spacing: .01em;
+}
+.opener-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ctl-ice-rim);
+  border-radius: 6px;
+  background: var(--ctl-ice-bg);
+  color: var(--head);
+  font: 600 .86rem/1 var(--sans);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.opener-copy:hover { background: var(--ice-tint); border-color: var(--link); }
+.opener-quote {
+  margin: 0 0 10px;
+  padding: 12px 15px;
+  border-left: 2px solid var(--paint-navy);
+  border-radius: 0 8px 8px 0;
+  background: var(--bg);
+  font: 600 1.08rem/1.48 var(--serif);
+  color: var(--head);
+}
+.opener-note {
+  margin: 0;
+  font: 400 .9rem/1.46 var(--sans);
+  color: var(--muted);
+}
+
+/* 4-step process cards */
+.pb-steps {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.pb-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--ctl-sh);
+  min-width: 0;
+}
+.pb-step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pb-step-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--paint-navy);
+  color: var(--bg);
+  font: 700 .88rem/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.pb-steps h3 {
+  margin: 0;
+  font: 600 1.04rem/1.25 var(--serif);
+  color: var(--head);
+}
+.pb-steps p {
+  margin: 0;
+  font: 400 .92rem/1.48 var(--sans);
+  color: var(--ink);
+}
+
+/* Commission tier overview cards */
+.tier-grid {
+  list-style: none;
+  margin: 1.15rem 0 1.35rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.tier-card {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 6px;
+  padding: 15px 15px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--ctl-sh);
+  min-width: 0;
+  hanging-punctuation: none;
+}
+.tier-tag {
+  font: 700 .78rem/1.2 var(--sans);
+  color: var(--card-accent, var(--ice));
+  font-variant-numeric: tabular-nums;
+}
+.tier-card h3 {
+  margin: 0;
+  font: 600 1.06rem/1.24 var(--serif);
+  color: var(--head);
+  align-self: start;
+}
+.tier-client {
+  margin: 0;
+  font: 500 .86rem/1.4 var(--sans);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  align-self: start;
+}
+.tier-cut {
+  margin: 4px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  font: 700 .95rem/1.38 var(--sans);
+  color: var(--head);
+  font-variant-numeric: tabular-nums;
+  align-self: end;
+}
+.tier-cut span {
+  display: block;
+  font: 500 .82rem/1.35 var(--sans);
+  color: var(--muted);
+}
+
+/* Interactive 10-hour commission calculator */
+.calc-shell {
+  margin: 1.1rem 0 0;
+  border: 1px solid var(--ctl-ice-rim);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--ctl-sh);
+  overflow: hidden;
+  hanging-punctuation: none;
+}
+.calc-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bar-bg);
+}
+.calc-top strong {
+  font: 700 1.08rem/1.25 var(--serif);
+  color: var(--head);
+}
+.calc-top span {
+  font: 600 .8rem/1.3 var(--sans);
+  color: var(--muted);
+}
+.calc-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.calc-tier-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.calc-tier-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 54px;
+  padding: 9px 11px;
+  border: 1px solid var(--ctl-rim);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 .88rem/1.2 var(--sans);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color .14s ease, background-color .14s ease;
+}
+.calc-tier-btn small {
+  font: 500 .78rem/1.25 var(--sans);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.calc-tier-btn:hover { border-color: var(--link); background: var(--ctl-hi); }
+.calc-tier-btn[aria-pressed="true"] {
+  background: var(--ctl-ice-bg);
+  border-color: var(--link);
+  color: var(--head);
+  box-shadow: inset 0 -2px 0 var(--link);
+}
+.calc-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.calc-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--bg);
+}
+.calc-ctrl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 600 .9rem/1.3 var(--sans);
+  color: var(--head);
+}
+.calc-ctrl-val {
+  font: 700 .9rem/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--link);
+  white-space: nowrap;
+}
+.calc-ctrl-hint {
+  margin: 0;
+  font: 400 .8rem/1.4 var(--sans);
+  color: var(--muted);
+}
+.calc-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ctl-rim);
+  border-radius: 7px;
+  background: var(--panel);
+  overflow: hidden;
+  align-self: flex-start;
+}
+.calc-stepper button {
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: var(--ctl-bg);
+  color: var(--head);
+  font: 700 1.2rem/1 var(--sans);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.calc-stepper button:hover { background: var(--ctl-hi); }
+.calc-stepper button:disabled { opacity: .42; cursor: not-allowed; }
+.calc-stepper output {
+  min-width: 3.1em;
+  text-align: center;
+  font: 700 1.05rem/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--head);
+}
+
+.calc-outputs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.calc-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--bg);
+  min-width: 0;
+}
+.calc-stat span {
+  font: 600 .78rem/1.25 var(--sans);
+  color: var(--muted);
+}
+.calc-stat b {
+  font: 700 1.38rem/1.15 var(--serif);
+  color: var(--head);
+  font-variant-numeric: tabular-nums;
+}
+.calc-stat small {
+  font: 500 .76rem/1.3 var(--sans);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.calc-stat-hi {
+  border-color: var(--ctl-ice-rim);
+  background: var(--ice-tint);
+}
+.calc-stat-hi b { color: var(--paint-sage); }
+
+.calc-breakdown {
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.calc-rate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+.calc-rate-row span { font: 600 .88rem/1.35 var(--sans); color: var(--head); }
+.calc-rate-row b {
+  font: 700 1.15rem/1.2 var(--serif);
+  color: var(--paint-navy);
+  font-variant-numeric: tabular-nums;
+}
+.calc-formula-line {
+  margin: 0;
+  font: 500 .84rem/1.45 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.calc-disclaimer {
+  margin: 0;
+  font: 400 .82rem/1.46 var(--sans);
+  color: var(--muted);
+}
+
+/* Track 2 Founding Partner emphasis box */
+.partner-note {
+  margin: 1.1rem 0 0;
+  padding: 15px 17px;
+  border: 1px solid var(--ctl-ice-rim);
+  border-radius: 10px;
+  background: var(--ice-tint);
+  hanging-punctuation: none;
+}
+.partner-note strong {
+  display: block;
+  margin: 0 0 4px;
+  font: 700 1.04rem/1.3 var(--serif);
+  color: var(--head);
+}
+.partner-note p {
+  margin: 0;
+  font: 400 .93rem/1.48 var(--sans);
+  color: var(--ink);
+}
+
+/* Ambitious Future Roadmap cards */
+.rm-intro {
+  margin: 1.4rem 0 .85rem;
+  font: 500 .95rem/1.48 var(--sans);
+  color: var(--ink);
+}
+.rm-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.rm-card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 8px;
+  padding: 15px 15px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--ctl-sh);
+  min-width: 0;
+  hanging-punctuation: none;
+}
+.rm-date {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--ctl-ice-rim);
+  background: var(--ctl-ice-bg);
+  color: var(--head);
+  font: 700 .76rem/1.25 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.rm-card h3 {
+  margin: 0;
+  font: 600 1.04rem/1.26 var(--serif);
+  color: var(--head);
+  align-self: start;
+}
+.rm-card p {
+  margin: 0;
+  font: 400 .9rem/1.48 var(--sans);
+  color: var(--ink);
+  align-self: start;
+}
+
+/* Responsive adjustments */
+@media (max-width: 959px) {
+  .calc-outputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .tier-grid, .rm-grid, .calc-tier-bar, .calc-controls, .pb-steps, .pb-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tier-card, .rm-card, .pb-cards .pv-card {
+    display: flex;
+    flex-direction: column;
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+  .tier-cut { align-self: stretch; }
+  .rm-date { align-self: flex-start; }
+}
+@media (max-width: 480px) {
+  .calc-outputs { grid-template-columns: minmax(0, 1fr); }
+  .calc-body { padding: 12px; }
+}
