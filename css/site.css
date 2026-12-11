@@ -851,6 +851,7 @@ img { max-width: 100%; }
   .swatch-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 719px) {
+  .pv[data-page-route]:not(.pb-page) .hero { padding-top: 16px; }
   .svc-grid { grid-template-columns: minmax(0, 1fr); }
   .svc-card { display: flex; flex-direction: column; grid-row: auto; grid-template-rows: none; }
   .svc-title { align-self: stretch; }
@@ -1234,7 +1235,7 @@ img { max-width: 100%; }
 .crm-board li:nth-child(2) .crm-tile { border-left-color: var(--paint-clay); }
 .crm-board li:nth-child(3) .crm-tile { border-left-color: var(--paint-sage); }
 .crm-board li:nth-child(4) .crm-tile { border-left-color: var(--paint-rose); }
-.crm-board li { padding: 0; background: transparent; }
+.crm-board li:has(> .crm-tile) { padding: 0; background: transparent; }
 .crm-tile:hover { background: var(--ice-tint); }
 .crm-tile[aria-pressed="true"] { background: var(--ice-tint); box-shadow: inset 0 0 0 1.5px var(--ctl-ice-rim); }
 .crm-stage-badge { background: none; border: 0; border-radius: 0; padding: 0 0 0 10px; border-left: 3px solid var(--paint-sage); cursor: default; user-select: text; }

@@ -460,7 +460,7 @@
           const pk = b.dataset.crmPick, st = CRM_RECORDS[pk] || {};
           b.setAttribute('aria-pressed', String(pk === k));
           const sub = b.querySelector('[data-crm-sub]');
-          if (sub && st.tabSub) sub.textContent = st.tabSub;
+          if (sub && st.tabSub) sub.textContent = st.tabSub.replace(/\bto (?=\$)/g, 'to\u00a0');
         });
         box.querySelectorAll('[data-crm-tile]').forEach(t => t.setAttribute('aria-pressed', String(t.dataset.crmTile === k)));
         box.querySelectorAll('[data-rec]').forEach(rec => {
