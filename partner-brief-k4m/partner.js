@@ -1,6 +1,6 @@
 /* Snowfield Sales Partner Brief runtime - row1770
    Canonical Snowfield snowfall.min.js + r1301.json + Snow popover + Light-Pass +
-   desktop-only honeycomb (never rendered <= 899px) + high-velocity closer calculator + Copy opener + video toggle. */
+   desktop-only honeycomb (never rendered <= 899px) + closer calculator + fictional prospect CRM + video toggle. */
 (function () {
   const R = document.documentElement;
   const $ = s => document.querySelector(s);
@@ -328,7 +328,7 @@
     syncVideo();
   }
 
-  /* 5. Interactive High-Velocity Closer Calculator (exact integer-cent half-up math) */
+  /* 5. Interactive High-Velocity Closer Calculator (realistic monthly compounding retention, exact cent math) */
   const TIERS = {
     starter: { label: 'Starter', setup: 297, monthly: 99 },
     core: { label: 'Core Multi-Service', setup: 1000, monthly: 249 },
@@ -336,30 +336,47 @@
   };
   let tierKey = 'core';
   let shopsPerMonth = 20;
-  let retentionPct = 100;
+  let retentionPct = 88;
 
   const fmtMoney = cents => {
     const abs = Math.abs(cents);
     return (cents < 0 ? '-$' : '$') + Math.floor(abs / 100).toLocaleString('en-US') + '.' + String(abs % 100).padStart(2, '0');
   };
   const fmtClean = cents => cents % 100 === 0 ? '$' + Math.floor(cents / 100).toLocaleString('en-US') : fmtMoney(cents);
-  const scaleRet = (rawCents, retPct) => Math.floor((rawCents * retPct * 2 + 100) / 200);
+
+  function roundHalfUp(val) {
+    return Math.floor(val + 0.5 + 1e-11);
+  }
+  function cohortCurve(shops, retPct) {
+    const r = retPct / 100;
+    const active = [];
+    let cur = 0;
+    for (let m = 1; m <= 12; m++) {
+      cur = cur * r + shops;
+      active.push(cur);
+    }
+    return active;
+  }
 
   function renderCalc() {
     const t = TIERS[tierKey] || TIERS.core;
-    const setupCut = t.setup * 40;
+    const setupCut = t.setup * 30;
     const monthlyCut = t.monthly * 20;
-    const rows = [1, 3, 6, 12].map(m => {
+    const curve = cohortCurve(shopsPerMonth, retentionPct);
+    const allRows = [];
+    for (let m = 1; m <= 12; m++) {
       const sC = shopsPerMonth * setupCut;
-      const rC = scaleRet(shopsPerMonth * m * monthlyCut, retentionPct);
-      return { m, setup: sC, resid: rC, total: sC + rC };
-    });
+      const rC = roundHalfUp(curve[m - 1] * monthlyCut);
+      allRows.push({ m, active: curve[m - 1], setup: sC, resid: rC, total: sC + rC });
+    }
+    const rows = [allRows[0], allRows[2], allRows[5], allRows[11]];
     const m1 = rows[0], m6 = rows[2], m12 = rows[3];
     const cumSetups = shopsPerMonth * 12;
-    const cumClientMos = shopsPerMonth * 78;
-    const cum12Total = cumSetups * setupCut + scaleRet(cumClientMos * monthlyCut, retentionPct);
+    const cumClientMos = curve.reduce((a, b) => a + b, 0);
+    const cum12Total = allRows.reduce((a, row) => a + row.total, 0);
     const wkRate = shopsPerMonth / 4;
     const wkLabel = Number.isInteger(wkRate) ? `${wkRate}/wk` : `${wkRate.toFixed(1)}/wk`;
+    const churnPct = 100 - retentionPct;
     const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
     set('[data-out="calc-shops"]', `${shopsPerMonth}/mo (${wkLabel})`);
     set('[data-out="calc-m1"]', fmtMoney(m1.total));
@@ -367,13 +384,12 @@
     set('[data-out="calc-m6"]', fmtMoney(m6.total));
     set('[data-out="calc-m6-sub"]', `${fmtClean(m6.setup)} setup + ${fmtMoney(m6.resid)} residual`);
     set('[data-out="calc-m12"]', fmtMoney(m12.total));
-    set('[data-out="calc-m12-sub"]', `${fmtMoney(m12.resid)}/mo residual alone`);
+    set('[data-out="calc-m12-sub"]', `${fmtMoney(m12.resid)}/mo residual (~${Math.round(m12.active)} active)`);
     set('[data-out="calc-cum12"]', fmtMoney(cum12Total));
-    set('[data-out="calc-cum12-sub"]', `${cumSetups} setups + ${cumClientMos} client-mos (${retentionPct}% active)`);
-    const retTxt = retentionPct === 100 ? '100% active-paying share' : `${retentionPct}% active-paying share`;
+    set('[data-out="calc-cum12-sub"]', `${cumSetups} setups + ${Math.round(cumClientMos).toLocaleString('en-US')} retained shop-mos`);
     set(
       '[data-out="calc-formula"]',
-      `Month 12 (${t.label}, ${shopsPerMonth}/mo, ${retTxt}): (${shopsPerMonth} × ${fmtClean(setupCut)} setup = ${fmtMoney(m12.setup)}) + (${shopsPerMonth * 12} cumulative accounts × ${retentionPct}% active-paying share × ${fmtClean(monthlyCut)}/mo = ${fmtMoney(m12.resid)}) = ${fmtMoney(m12.total)}/mo. 12-mo gross = ${fmtMoney(cum12Total)}.`
+      `Month 12 (${t.label}, ${shopsPerMonth}/mo, ${retentionPct}%/mo retention = ${churnPct}%/mo monthly churn): (${shopsPerMonth} × ${fmtClean(setupCut)} setup = ${fmtMoney(m12.setup)}) + (${m12.active.toFixed(1)} retained active shops × ${fmtClean(monthlyCut)}/mo = ${fmtMoney(m12.resid)}) = ${fmtMoney(m12.total)}/mo. 12-mo gross commission = ${fmtMoney(cum12Total)}.`
     );
     const maxTotal = Math.max(m12.total, 1);
     rows.forEach(row => {
@@ -385,8 +401,10 @@
     $$('[data-pace-shops]').forEach(btn => {
       const n = Number(btn.dataset.paceShops);
       btn.setAttribute('aria-pressed', String(n === shopsPerMonth));
-      const pM12 = n * setupCut + scaleRet(n * 12 * monthlyCut, retentionPct);
-      const pCum12 = n * 12 * setupCut + scaleRet(n * 78 * monthlyCut, retentionPct);
+      const pCurve = cohortCurve(n, retentionPct);
+      const pM12 = n * setupCut + roundHalfUp(pCurve[11] * monthlyCut);
+      let pCum12 = 0;
+      for (let m = 0; m < 12; m++) pCum12 += n * setupCut + roundHalfUp(pCurve[m] * monthlyCut);
       const numEl = btn.querySelector('.pace-num'), subEl = btn.querySelector('.pace-sub');
       if (numEl) numEl.textContent = fmtMoney(pM12) + '/mo';
       if (subEl) subEl.textContent = `Mo 12 run rate · ${fmtMoney(pCum12)} 12-mo`;
@@ -399,32 +417,95 @@
   }
 
   $$('[data-calc-tier]').forEach(b => b.addEventListener('click', () => { tierKey = b.dataset.calcTier; renderCalc(); }));
-  $$('[data-calc-ret]').forEach(b => b.addEventListener('click', () => { retentionPct = Number(b.dataset.calcRet) || 100; renderCalc(); }));
+  $$('[data-calc-ret]').forEach(b => b.addEventListener('click', () => { retentionPct = Number(b.dataset.calcRet) || 88; renderCalc(); }));
   $$('[data-pace-shops]').forEach(b => b.addEventListener('click', () => { shopsPerMonth = Number(b.dataset.paceShops) || 20; renderCalc(); }));
   $$('[data-calc-step]').forEach(b => b.addEventListener('click', () => {
     shopsPerMonth = Math.max(1, Math.min(30, shopsPerMonth + (Number(b.dataset.calcStep) || 0)));
     renderCalc();
   }));
 
-  /* 6. Copy 19-word fit-finding opener (confirm ONLY after clipboard Promise resolves) */
-  const copyBtn = $('[data-copy-opener]');
-  const openerEl = $('#opener-text');
-  if (copyBtn && openerEl) {
-    copyBtn.addEventListener('click', () => {
-      const txt = openerEl.textContent.trim();
-      const showFail = () => {
-        copyBtn.textContent = 'Copy unavailable: select the opener text.';
-        setTimeout(() => { copyBtn.textContent = 'Copy Opener'; }, 2800);
-      };
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(txt).then(() => {
-          copyBtn.textContent = 'Copied';
-          setTimeout(() => { copyBtn.textContent = 'Copy Opener'; }, 1800);
-        }).catch(showFail);
-      } else {
-        showFail();
+  /* 6. Interactive Partner Prospect CRM Dashboard (sample-call-sheet.html) */
+  const crmRoot = $('[data-crm-demo]');
+  if (crmRoot) {
+    const PROSPECTS = {
+      summit: {
+        name: 'Summit Ridge Painting',
+        city: 'Carmel / Northside (Fictional Demo)',
+        owner: 'Dave Morales (Owner)',
+        phone: '(317) 555-0194',
+        rating: '4.8 ★ · 34 Google reviews',
+        crew: '2 exterior crews · 1 sprayer rig',
+        services: 'Exteriors, Interiors, Cabinets, Deck Staining',
+        site: 'summitridge-demo.example (2019 static template, slow on mobile)',
+        gaps: ['No Instant Estimate Writer', 'Midday Calls -> Voicemail', 'Weak Suburb Service Pages', 'No Unsigned-Bid Follow-Up'],
+        fit: 'High-Fit Core Multi-Service ($1,000 + $249/mo)',
+        payback: '1 extra $8,000 exterior job at 52% contribution margin contributes $4,160 vs. $3,988 first-year Core fees ($172 left before overhead).'
+      },
+      ripple: {
+        name: 'Broad Ripple Fine Finishes',
+        city: 'Indianapolis / Meridian-Kessler (Fictional Demo)',
+        owner: 'Sarah Chen (Co-Owner)',
+        phone: '(317) 555-0148',
+        rating: '4.9 ★ · 61 Google reviews',
+        crew: '3 interior/cabinet crews · HVLP spray shop',
+        services: 'Cabinet Refinishing, High-End Interiors, Trim & Millwork',
+        site: 'broadripplefinishes-demo.example (strong photos, no quote tool)',
+        gaps: ['No Cabinet Quote Funnel', 'Manual Text Follow-Up on Quotes', 'No Neighborhood Ad Radius'],
+        fit: 'High-Fit Full 6-Service Stack ($2,000 + $399/mo)',
+        payback: 'Illustrative Full Stack first-year fees: $2,000 + 12 × $399 = $6,788, excluding outside ad spend. Payback depends on collected contribution after job costs.'
+      },
+      whiteriver: {
+        name: 'White River Commercial Coatings',
+        city: 'Fishers / Noblesville (Fictional Demo)',
+        owner: 'Marcus Holt (Estimator / GM)',
+        phone: '(317) 555-0172',
+        rating: '4.6 ★ · 19 Google reviews',
+        crew: '4 crews · 2 scissor lifts · airless rigs',
+        services: 'Commercial, HOA Exteriors, Warehouse Epoxy, Repaints',
+        site: 'whiterivercoatings-demo.example (broken mobile form, 0 review flow)',
+        gaps: ['Broken Mobile Contact Form', 'Missed After-Hours HOA Calls', 'Low Review Count vs. Volume', 'Spreadsheets Only (No CRM)'],
+        fit: 'High-Fit Core or Full Stack + Painting CRM',
+        payback: 'A $15,000 commercial job is gross revenue, not profit. Illustrative first-year fees are $3,988 for Core or $6,788 for Full Stack, excluding outside ad spend. Compare collected contribution after job costs with those fees.'
       }
+    };
+    let activeId = 'summit';
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem('sf-crm-demo') || '{}'); } catch {}
+    const saveState = () => { try { localStorage.setItem('sf-crm-demo', JSON.stringify(saved)); } catch {} };
+
+    function renderCrm() {
+      const p = PROSPECTS[activeId] || PROSPECTS.summit;
+      const st = saved[activeId] || { stage: 'New Lead', note: '' };
+      const set = (sel, txt) => { const el = $(sel, crmRoot); if (el) el.textContent = txt; };
+      set('[data-crm="name"]', p.name);
+      set('[data-crm="city"]', p.city);
+      set('[data-crm="owner"]', p.owner);
+      set('[data-crm="phone"]', p.phone);
+      set('[data-crm="rating"]', p.rating);
+      set('[data-crm="crew"]', p.crew);
+      set('[data-crm="services"]', p.services);
+      set('[data-crm="site"]', p.site);
+      set('[data-crm="fit"]', p.fit);
+      set('[data-crm="payback"]', p.payback);
+      const gapsEl = $('[data-crm="gaps"]', crmRoot);
+      if (gapsEl) gapsEl.innerHTML = p.gaps.map(g => `<span class="crm-gap">${g}</span>`).join('');
+      $$('[data-crm-pick]', crmRoot).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.crmPick === activeId)));
+      $$('[data-crm-stage]', crmRoot).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.crmStage === st.stage)));
+      const noteEl = $('[data-crm="note"]', crmRoot);
+      if (noteEl && noteEl.value !== st.note) noteEl.value = st.note;
+    }
+
+    $$('[data-crm-pick]', crmRoot).forEach(b => b.addEventListener('click', () => { activeId = b.dataset.crmPick; renderCrm(); }));
+    $$('[data-crm-stage]', crmRoot).forEach(b => b.addEventListener('click', () => {
+      saved[activeId] = Object.assign({ stage: 'New Lead', note: '' }, saved[activeId], { stage: b.dataset.crmStage });
+      saveState(); renderCrm();
+    }));
+    const noteEl = $('[data-crm="note"]', crmRoot);
+    if (noteEl) noteEl.addEventListener('input', () => {
+      saved[activeId] = Object.assign({ stage: 'New Lead', note: '' }, saved[activeId], { note: noteEl.value });
+      saveState();
     });
+    renderCrm();
   }
 
   syncSurfaceUI();
