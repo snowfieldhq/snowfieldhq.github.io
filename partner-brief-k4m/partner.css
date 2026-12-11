@@ -527,15 +527,39 @@
   resize: vertical;
 }
 
-.sys-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: .85rem 0 1rem; }
-.sys-link {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 11px 12px; border: 1px solid var(--rule); border-radius: 8px;
-  background: var(--panel); text-decoration: none; color: inherit; min-height: 44px;
+/* Editorial section visual banners (color & image sell without vertical bloat) */
+.sec-banner {
+  margin: .7rem 0 .95rem;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel);
+  box-shadow: var(--ctl-sh);
 }
-.sys-link:hover { border-color: var(--ice); }
-.sys-link strong { font: 700 .88rem/1.25 var(--sans); color: var(--link); }
-.sys-link span { font: 400 .8rem/1.35 var(--sans); color: var(--muted); }
+.sec-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center;
+  background: #141926;
+}
+
+.sys-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: .75rem 0 .9rem; }
+.sys-link {
+  display: flex; flex-direction: column;
+  border: 1px solid var(--rule); border-radius: 9px; overflow: hidden;
+  background: var(--panel); text-decoration: none; color: inherit; min-height: 44px;
+  box-shadow: var(--ctl-sh); transition: border-color .15s ease, transform .15s ease;
+}
+.sys-link:hover { border-color: var(--ice); transform: translateY(-2px); }
+.sys-link img {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #1B1D26;
+}
+.sys-link-txt { display: flex; flex-direction: column; gap: 2px; padding: 9px 11px 10px; }
+.sys-link strong { font: 700 .86rem/1.25 var(--sans); color: var(--link); }
+.sys-link span { font: 400 .78rem/1.32 var(--sans); color: var(--muted); }
 
 .road-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .road-card { padding: 12px 13px; border: 1px dashed var(--rule); border-radius: 8px; background: var(--panel); }
@@ -622,8 +646,8 @@
 /* Responsive rules: 390px phone top bar fits cleanly inside 390px, 0 overflow, 0 phone hex rail */
 @media (max-width: 899px) {
   #comb { display: none !important; }
-  .prod-strip, .pace-grid, .steps-grid, .crm-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .calc-top, .equity-grid, .sys-links, .road-grid, .val-grid, .pb-cards, .qa-grid, .half-paths, .crm-dash { grid-template-columns: minmax(0, 1fr); }
+  .prod-strip, .pace-grid, .steps-grid, .crm-kv, .sys-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calc-top, .equity-grid, .road-grid, .val-grid, .pb-cards, .qa-grid, .half-paths, .crm-dash { grid-template-columns: minmax(0, 1fr); }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {
