@@ -1,6 +1,6 @@
-/* Snowfield Sales Partner Brief runtime - row1770
+/* Snowfield sales partnership page runtime.
    Canonical Snowfield snowfall.min.js + r1301.json + Snow popover + Light-Pass +
-   desktop-only honeycomb (never rendered <= 899px) + closer calculator + fictional prospect CRM + video toggle. */
+   desktop-only honeycomb (never rendered <= 899px) + closer calculator + fictional prospect CRM. */
 (function () {
   const R = document.documentElement;
   const $ = s => document.querySelector(s);
@@ -42,7 +42,7 @@
     gust: 'A brisk crosswind sweeps across the page.',
     storm: 'Storm squall active.',
     lightning: 'Lattice lightning flash triggered.',
-    crystal: 'Prism R1301 crystal crossing the sky.',
+    crystal: 'A crystal crosses the sky.',
     angel: 'Snow Angel gliding across the flakes.'
   };
   let snow = null;
@@ -283,7 +283,7 @@
     if (!raf && live()) { clock = performance.now(); last = 0; raf = requestAnimationFrame(tick); }
   }
   document.addEventListener('visibilitychange', () => { wb.dataset.tabHidden = document.hidden ? '1' : '0'; run(); });
-  reduce.addEventListener('change', () => { if (reduce.matches) { closeMenus(); clearLightPass(); } syncSurfaceUI(); syncSnowUI(); syncVideo(); fit(); run(); });
+  reduce.addEventListener('change', () => { if (reduce.matches) { closeMenus(); clearLightPass(); } syncSurfaceUI(); syncSnowUI(); if (typeof syncVideo === 'function') syncVideo(); fit(); run(); });
 
   const loadScript = src => new Promise((ok, no) => {
     const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s);
@@ -331,8 +331,8 @@
   /* 5. Interactive High-Velocity Closer Calculator (realistic monthly compounding retention, exact cent math) */
   const TIERS = {
     starter: { label: 'Starter', setup: 297, monthly: 99 },
-    core: { label: 'Core Multi-Service', setup: 1000, monthly: 249 },
-    full: { label: 'Full 6-Service Stack', setup: 2000, monthly: 399 }
+    core: { label: 'Core', setup: 1000, monthly: 249 },
+    full: { label: 'Full', setup: 2000, monthly: 399 }
   };
   let tierKey = 'core';
   let shopsPerMonth = 20;
@@ -380,16 +380,16 @@
     const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
     set('[data-out="calc-shops"]', `${shopsPerMonth}/mo (${wkLabel})`);
     set('[data-out="calc-m1"]', fmtMoney(m1.total));
-    set('[data-out="calc-m1-sub"]', `${fmtClean(m1.setup)} setup + ${fmtMoney(m1.resid)} residual`);
+    set('[data-out="calc-m1-sub"]', `${fmtClean(m1.setup)} setup + ${fmtMoney(m1.resid)} monthly`);
     set('[data-out="calc-m6"]', fmtMoney(m6.total));
-    set('[data-out="calc-m6-sub"]', `${fmtClean(m6.setup)} setup + ${fmtMoney(m6.resid)} residual`);
+    set('[data-out="calc-m6-sub"]', `${fmtClean(m6.setup)} setup + ${fmtMoney(m6.resid)} monthly`);
     set('[data-out="calc-m12"]', fmtMoney(m12.total));
-    set('[data-out="calc-m12-sub"]', `${fmtMoney(m12.resid)}/mo residual (~${Math.round(m12.active)} active)`);
+    set('[data-out="calc-m12-sub"]', `${fmtMoney(m12.resid)}/mo monthly share (about ${Math.round(m12.active)} shops paying)`);
     set('[data-out="calc-cum12"]', fmtMoney(cum12Total));
-    set('[data-out="calc-cum12-sub"]', `${cumSetups} setups + ${Math.round(cumClientMos).toLocaleString('en-US')} retained shop-mos`);
+    set('[data-out="calc-cum12-sub"]', `${cumSetups} setup payments + about ${Math.round(cumClientMos).toLocaleString('en-US')} monthly payments from painters`);
     set(
       '[data-out="calc-formula"]',
-      `Month 12 (${t.label}, ${shopsPerMonth}/mo, ${retentionPct}%/mo retention = ${churnPct}%/mo monthly churn): (${shopsPerMonth} × ${fmtClean(setupCut)} setup = ${fmtMoney(m12.setup)}) + (${m12.active.toFixed(1)} retained active shops × ${fmtClean(monthlyCut)}/mo = ${fmtMoney(m12.resid)}) = ${fmtMoney(m12.total)}/mo. 12-mo gross commission = ${fmtMoney(cum12Total)}.`
+      `Month 12 (${t.label}, ${shopsPerMonth} new shops a month, ${retentionPct}% still paying each month, so ${churnPct} in 100 leave): ${shopsPerMonth} × ${fmtClean(setupCut)} setup share = ${fmtMoney(m12.setup)}, plus about ${m12.active.toFixed(1)} paying shops × ${fmtClean(monthlyCut)} monthly share = ${fmtMoney(m12.resid)}, which is ${fmtMoney(m12.total)} that month. First 12 months total: ${fmtMoney(cum12Total)}.`
     );
     const maxTotal = Math.max(m12.total, 1);
     rows.forEach(row => {
@@ -407,7 +407,7 @@
       for (let m = 0; m < 12; m++) pCum12 += n * setupCut + roundHalfUp(pCurve[m] * monthlyCut);
       const numEl = btn.querySelector('.pace-num'), subEl = btn.querySelector('.pace-sub');
       if (numEl) numEl.textContent = fmtMoney(pM12) + '/mo';
-      if (subEl) subEl.textContent = `Mo 12 run rate · ${fmtMoney(pCum12)} 12-mo`;
+      if (subEl) subEl.textContent = `Month 12 pay · ${fmtMoney(pCum12)} over 12 months`;
     });
     $$('[data-calc-tier]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.calcTier === tierKey)));
     $$('[data-calc-ret]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.calcRet) === retentionPct)));
@@ -424,87 +424,105 @@
     renderCalc();
   }));
 
-  /* 6. Interactive Partner Prospect CRM Dashboard (sample-call-sheet.html) */
+  /* 6. Closer Prospect CRM (working sample, 3 fictional accounts). Every highlighted control is a real button with a visible state change. */
   const crmRoot = $('[data-crm-demo]');
   if (crmRoot) {
     const PROSPECTS = {
       summit: {
         name: 'Summit Ridge Painting',
-        city: 'Carmel / Northside (Fictional Demo)',
-        owner: 'Dave Morales (Owner)',
+        city: 'Carmel, north of Indianapolis (fictional sample)',
+        owner: 'Dave Morales (owner)',
         phone: '(317) 555-0194',
-        rating: '4.8 ★ · 34 Google reviews',
+        rating: '4.8 ★ · 34 reviews',
         crew: '2 exterior crews · 1 sprayer rig',
         services: 'Exteriors, Interiors, Cabinets, Deck Staining',
-        site: 'summitridge-demo.example (2019 static template, slow on mobile)',
-        gaps: ['No Instant Estimate Writer', 'Midday Calls -> Voicemail', 'Weak Suburb Service Pages', 'No Unsigned-Bid Follow-Up'],
-        fit: 'High-Fit Core Multi-Service ($1,000 + $249/mo)',
-        payback: '1 extra $8,000 exterior job at 52% contribution margin contributes $4,160 vs. $3,988 first-year Core fees ($172 left before overhead).'
+        site: 'summitridge-demo.example (2019 template, slow on a phone)',
+        gaps: ['No instant Estimate Writer', 'Midday calls go to voicemail', 'Weak suburb service pages', 'No follow-up on unsigned bids'],
+        fit: 'Core Multi-Service ($1,000 + $249/mo)',
+        payback: 'One extra $8,000 exterior job leaves about $4,160 after paint and crew pay. The Core package costs $3,988 in year one.'
       },
       ripple: {
         name: 'Broad Ripple Fine Finishes',
-        city: 'Indianapolis / Meridian-Kessler (Fictional Demo)',
-        owner: 'Sarah Chen (Co-Owner)',
+        city: 'Indianapolis, Broad Ripple (fictional sample)',
+        owner: 'Sarah Chen (co-owner)',
         phone: '(317) 555-0148',
-        rating: '4.9 ★ · 61 Google reviews',
-        crew: '3 interior/cabinet crews · HVLP spray shop',
-        services: 'Cabinet Refinishing, High-End Interiors, Trim & Millwork',
+        rating: '4.9 ★ · 61 reviews',
+        crew: '3 interior and cabinet crews · spray shop',
+        services: 'Cabinet Refinishing, High-End Interiors, Trim and Millwork',
         site: 'broadripplefinishes-demo.example (strong photos, no quote tool)',
-        gaps: ['No Cabinet Quote Funnel', 'Manual Text Follow-Up on Quotes', 'No Neighborhood Ad Radius'],
-        fit: 'High-Fit Full 6-Service Stack ($2,000 + $399/mo)',
-        payback: 'Illustrative Full Stack first-year fees: $2,000 + 12 × $399 = $6,788, excluding outside ad spend. Payback depends on collected contribution after job costs.'
+        gaps: ['No cabinet quote form', 'Quotes followed up by hand', 'No neighborhood ads'],
+        fit: 'Full package, all 6 services ($2,000 + $399/mo)',
+        payback: 'The Full package costs $6,788 in year one ($2,000 + 12 × $399), not counting ad spend. Whether it pays back depends on what the extra jobs leave after job costs.'
       },
       whiteriver: {
         name: 'White River Commercial Coatings',
-        city: 'Fishers / Noblesville (Fictional Demo)',
-        owner: 'Marcus Holt (Estimator / GM)',
+        city: 'Fishers and Noblesville (fictional sample)',
+        owner: 'Marcus Holt (estimator and general manager)',
         phone: '(317) 555-0172',
-        rating: '4.6 ★ · 19 Google reviews',
+        rating: '4.6 ★ · 19 reviews',
         crew: '4 crews · 2 scissor lifts · airless rigs',
-        services: 'Commercial, HOA Exteriors, Warehouse Epoxy, Repaints',
-        site: 'whiterivercoatings-demo.example (broken mobile form, 0 review flow)',
-        gaps: ['Broken Mobile Contact Form', 'Missed After-Hours HOA Calls', 'Low Review Count vs. Volume', 'Spreadsheets Only (No CRM)'],
-        fit: 'High-Fit Core or Full Stack + Painting CRM',
-        payback: 'A $15,000 commercial job is gross revenue, not profit. Illustrative first-year fees are $3,988 for Core or $6,788 for Full Stack, excluding outside ad spend. Compare collected contribution after job costs with those fees.'
+        services: 'Commercial, Homeowner Association Exteriors, Warehouse Epoxy, Repaints',
+        site: 'whiterivercoatings-demo.example (mobile form is broken, no review requests)',
+        gaps: ['Mobile contact form is broken', 'After-hours homeowner association calls missed', 'Few reviews for their volume', 'Spreadsheets only, no CRM'],
+        fit: 'Core with the customer tracker, or the Full package, which includes all six services',
+        payback: 'A $15,000 commercial job is revenue, not profit. First-year fees are $3,988 for Core or $6,788 for Full. Compare what the job leaves after costs with those fees.'
       }
     };
+    const STAGES = ['New Lead', 'Contacted', 'Demo Sent', 'Discussing the quote', 'Closed'];
+    const CRM_KEY = 'sf-crm-demo-r4';
     let activeId = 'summit';
     let saved = {};
-    try { saved = JSON.parse(localStorage.getItem('sf-crm-demo') || '{}'); } catch {}
-    const saveState = () => { try { localStorage.setItem('sf-crm-demo', JSON.stringify(saved)); } catch {} };
+    try { saved = JSON.parse(localStorage.getItem(CRM_KEY) || '{}'); } catch {}
+    const saveState = () => { try { localStorage.setItem(CRM_KEY, JSON.stringify(saved)); } catch {} };
+    const acct = id => (saved[id] = Object.assign({ stage: 'New Lead', note: '', gaps: [], sent: [], log: [] }, saved[id]));
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const nowStamp = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const addLog = (a, text) => { a.log.push(nowStamp() + ' · ' + text); if (a.log.length > 40) a.log.shift(); };
 
     function renderCrm() {
       const p = PROSPECTS[activeId] || PROSPECTS.summit;
-      const st = saved[activeId] || { stage: 'New Lead', note: '' };
+      const a = acct(activeId);
       const set = (sel, txt) => { const el = $(sel, crmRoot); if (el) el.textContent = txt; };
-      set('[data-crm="name"]', p.name);
-      set('[data-crm="city"]', p.city);
-      set('[data-crm="owner"]', p.owner);
-      set('[data-crm="phone"]', p.phone);
-      set('[data-crm="rating"]', p.rating);
-      set('[data-crm="crew"]', p.crew);
-      set('[data-crm="services"]', p.services);
-      set('[data-crm="site"]', p.site);
-      set('[data-crm="fit"]', p.fit);
-      set('[data-crm="payback"]', p.payback);
+      ['name', 'city', 'owner', 'phone', 'rating', 'crew', 'services', 'site', 'fit', 'payback'].forEach(k => set('[data-crm="' + k + '"]', p[k]));
       const gapsEl = $('[data-crm="gaps"]', crmRoot);
-      if (gapsEl) gapsEl.innerHTML = p.gaps.map(g => `<span class="crm-gap">${g}</span>`).join('');
+      if (gapsEl) gapsEl.innerHTML = p.gaps.map((g, i) => `<button type="button" class="crm-gap" data-crm-gap="${i}" aria-pressed="${a.gaps.includes(i)}">${esc(g)}</button>`).join('');
+      set('[data-crm="gapcount"]', `${a.gaps.length} of ${p.gaps.length} raised on the call.`);
       $$('[data-crm-pick]', crmRoot).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.crmPick === activeId)));
-      $$('[data-crm-stage]', crmRoot).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.crmStage === st.stage)));
+      $$('[data-crm-stage]', crmRoot).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.crmStage === a.stage)));
+      $$('[data-crm-send]', crmRoot).forEach(b => b.setAttribute('aria-pressed', String(a.sent.includes(b.dataset.crmSend))));
       const noteEl = $('[data-crm="note"]', crmRoot);
-      if (noteEl && noteEl.value !== st.note) noteEl.value = st.note;
+      if (noteEl && noteEl.value !== a.note) noteEl.value = a.note;
+      const logEl = $('[data-crm="log"]', crmRoot);
+      if (logEl) logEl.innerHTML = a.log.length ? a.log.map(t => `<li>${esc(t)}</li>`).join('') : '<li class="crm-log-empty">Nothing logged yet. Tap a stage, a gap, or a demo above.</li>';
     }
 
     $$('[data-crm-pick]', crmRoot).forEach(b => b.addEventListener('click', () => { activeId = b.dataset.crmPick; renderCrm(); }));
     $$('[data-crm-stage]', crmRoot).forEach(b => b.addEventListener('click', () => {
-      saved[activeId] = Object.assign({ stage: 'New Lead', note: '' }, saved[activeId], { stage: b.dataset.crmStage });
+      const a = acct(activeId);
+      if (a.stage !== b.dataset.crmStage) { a.stage = b.dataset.crmStage; addLog(a, 'Stage moved to ' + a.stage); }
       saveState(); renderCrm();
     }));
-    const noteEl = $('[data-crm="note"]', crmRoot);
-    if (noteEl) noteEl.addEventListener('input', () => {
-      saved[activeId] = Object.assign({ stage: 'New Lead', note: '' }, saved[activeId], { note: noteEl.value });
-      saveState();
+    $$('[data-crm-send]', crmRoot).forEach(b => b.addEventListener('click', () => {
+      const a = acct(activeId), k = b.dataset.crmSend, i = a.sent.indexOf(k);
+      if (i >= 0) { a.sent.splice(i, 1); addLog(a, 'Unmarked demo: ' + k); }
+      else {
+        a.sent.push(k); addLog(a, 'Demo texted: ' + k);
+        if (a.stage === 'New Lead' || a.stage === 'Contacted') { a.stage = 'Demo Sent'; addLog(a, 'Stage moved to Demo Sent'); }
+      }
+      saveState(); renderCrm();
+    }));
+    crmRoot.addEventListener('click', e => {
+      const g = e.target.closest('[data-crm-gap]');
+      if (!g || !crmRoot.contains(g)) return;
+      const a = acct(activeId), i = Number(g.dataset.crmGap), j = a.gaps.indexOf(i), p = PROSPECTS[activeId];
+      if (j >= 0) { a.gaps.splice(j, 1); addLog(a, 'Unmarked gap: ' + p.gaps[i]); }
+      else { a.gaps.push(i); addLog(a, 'Raised on the call: ' + p.gaps[i]); }
+      saveState(); renderCrm();
     });
+    const resetBtn = $('[data-crm-reset]', crmRoot);
+    if (resetBtn) resetBtn.addEventListener('click', () => { saved = {}; saveState(); renderCrm(); });
+    const noteEl = $('[data-crm="note"]', crmRoot);
+    if (noteEl) noteEl.addEventListener('input', () => { acct(activeId).note = noteEl.value; saveState(); });
     renderCrm();
   }
 
