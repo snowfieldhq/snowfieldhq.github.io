@@ -1254,3 +1254,41 @@ main section:not(.spot){padding-top:2.2rem}
 .nowrap{white-space:nowrap}
 .sf-div + .spot{border-top:0;margin-top:0;padding-top:.4rem}
 @media (max-width:719px){.pager{margin-top:1.4rem;padding-top:.9rem}.foot{padding:1.5rem 0 1.6rem;margin-top:1.6rem}}
+
+/* One separation mark per boundary: the glowing divider stands alone, no second bar on the heading after it. */
+.sf-div + section > h2:first-child{background:none;padding-top:0}
+/* Printable paint record card shown as the card itself. */
+.prc{margin:4px 0 12px;padding:14px 16px 12px;border:1px solid var(--rule);border-top:4px solid var(--paint-navy);border-radius:4px;background:#FDFCF8;color:#1C1926;box-shadow:0 1px 0 rgba(13,11,18,.04),0 6px 16px -10px rgba(13,11,18,.35);font-family:var(--sans)}
+.prc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:6px;border-bottom:1px solid #D9D4C7}
+.prc-top b{font:700 1rem/1.2 var(--serif);color:#0D0B12}
+.prc-top span{font:700 .72rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#4C4757}
+.prc-who{margin:8px 0 6px;font:600 .9rem/1.35 var(--sans);color:#0D0B12}
+.prc-rows{list-style:none;margin:0;padding:0}
+.prc-rows li{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;align-items:center;padding:6px 0;border-top:1px dashed #D9D4C7}
+.prc-rows li::before{content:none}
+.prc-rows i{grid-row:span 2;width:22px;height:22px;border-radius:3px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(13,11,18,.18)}
+.prc-rows span{font:600 .72rem/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#4C4757}
+.prc-rows b{font:700 .95rem/1.25 var(--sans);color:#0D0B12}
+.prc-spec{margin:6px 0 8px;padding-top:6px;border-top:1px solid #D9D4C7;font:500 .84rem/1.4 var(--sans);color:#1C1926}
+.prc-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font:600 .8rem/1.4 var(--sans);color:#4C4757}
+@media (max-width:719px){
+  /* Five record views share one even row instead of stranding the last one. */
+  .crm-views{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .crm-view{min-width:0;padding:0 2px;font-size:.76rem}
+  /* Demo details readable on a phone. */
+  .crm-kpi span,.crm-dl dt{font-size:.74rem}
+  .crm-kpi small{font-size:.82rem}
+  .crm-addr{font-size:.88rem}
+  .lead-meta-bar{font-size:.88rem}
+  .foot-nav{gap:0 16px}
+  .foot-nav a{min-height:36px}
+}
+@media (max-width:719px){
+  .crm-tab small{font-size:.78rem}
+  .lead-shell .lead-photo-cap b{font-size:.76rem}
+}
+
+/* Account cards sized to their contents. */
+.acct-grid{align-items:start}
+.acct-privacy{margin-top:14px}
+@media (max-width:719px){.lead-shell .lead-meta-bar span{grid-column:1/-1}}
