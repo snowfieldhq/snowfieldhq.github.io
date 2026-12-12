@@ -976,3 +976,11 @@ button.crm-gap[aria-pressed="true"]::before { border-color: #3C5A4C; background:
 .mix-steppers>div>.calc-lbl{display:block;margin-bottom:6px}.mix-steppers .stepper{display:flex;justify-content:space-between;max-width:240px}.cta-box .btn{white-space:normal}
 .crm-dash{grid-template-columns:minmax(0,1fr)}.crm-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.crm-rail-lbl,.crm-reset{grid-column:1/-1}.crm-tab{margin:0}.pb-cards,.equity-grid,.val-grid,.half-paths,.qa-grid{align-items:start}.pv-card,.val-card,.half-path,.equity-grid .card{height:auto;grid-row:auto;grid-template-rows:none}.eq-body{flex:none}.eq-bar{margin-top:12px}.calc-formula{font-family:var(--sans);line-height:1.5}.calc-card .pace-num{white-space:nowrap}
 @media(max-width:719px){.crm-rail{grid-template-columns:1fr}.own-controls{display:grid;grid-template-columns:1fr}.own-money{font-size:1.25rem}.mix-steppers>div{min-width:100%;}.pace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.calc-card .seg-pill{min-height:44px}}
+
+@media (max-width: 719px) {
+  .crm-stage { min-height: 44px; }
+  .crm-stage-row + .crm-note-box {
+    display: block;
+    margin-block-start: 12px;
+  }
+}
