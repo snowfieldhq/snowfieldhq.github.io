@@ -14,8 +14,8 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const store = (k, v) => {
     try {
-      if (v === undefined) return localStorage.getItem(k);
-      localStorage.setItem(k, v);
+      if (v === undefined) return localStorage.getItem('row1802:'+k);
+      localStorage.setItem('row1802:'+k, v);
     } catch { return null; }
   };
 
@@ -310,119 +310,80 @@
     }, 120);
   });
 
-  /* 4. Horizon video play/pause + prefers-reduced-motion respect */
   const hVid = $('#horizon-vid');
-  const hBtn = $('#horizon-vid-ctl');
-  function syncVideo() {
-    if (!hVid) return;
-    if (reduce.matches) { try { hVid.pause(); } catch {} }
-    if (hBtn) hBtn.textContent = hVid.paused ? 'Play Motion' : 'Pause Motion';
-  }
-  if (hVid && hBtn) {
-    hBtn.addEventListener('click', () => {
-      if (hVid.paused) { hVid.play().catch(() => {}); } else { hVid.pause(); }
-      syncVideo();
-    });
-    hVid.addEventListener('play', syncVideo);
-    hVid.addEventListener('pause', syncVideo);
-    syncVideo();
-  }
-
-  /* 5. Interactive High-Velocity Closer Calculator (realistic monthly compounding retention, exact cent math) */
-  const TIERS = {
-    starter: { label: 'Starter', setup: 297, monthly: 99 },
-    core: { label: 'Core', setup: 1000, monthly: 249 },
-    full: { label: 'Full', setup: 2000, monthly: 399 }
-  };
-  let tierKey = 'core';
-  let shopsPerMonth = 20;
-  let retentionPct = 88;
-
-  const fmtMoney = cents => {
-    const abs = Math.abs(cents);
-    return (cents < 0 ? '-$' : '$') + Math.floor(abs / 100).toLocaleString('en-US') + '.' + String(abs % 100).padStart(2, '0');
-  };
-  const fmtClean = cents => cents % 100 === 0 ? '$' + Math.floor(cents / 100).toLocaleString('en-US') : fmtMoney(cents);
-
-  function roundHalfUp(val) {
-    return Math.floor(val + 0.5 + 1e-11);
-  }
-  function cohortCurve(shops, retPct) {
-    const r = retPct / 100;
-    const active = [];
-    let cur = 0;
-    for (let m = 1; m <= 12; m++) {
-      cur = cur * r + shops;
-      active.push(cur);
+  function syncVideo(){ if(!hVid)return; if(reduce.matches){hVid.autoplay=false;hVid.pause();}else{hVid.play().catch(()=>{});} }
+  syncVideo(); reduce.addEventListener('change', syncVideo);
+  const TIERS = {starter:{label:'Starter',setup:297,monthly:99},core:{label:'Core',setup:1000,monthly:249},full:{label:'Full',setup:2000,monthly:399}};
+  const PRESETS = {mixed:[[3,2,0],[5,6,2],[6,8,4],[8,10,6]],starter:[8,18,26,36],core:[5,12,18,24],full:[3,7,12,16]};
+  const LIMITS = {starter:45,core:30,full:20}, MIXMAX = [35,25,15];
+  const KEYS = Object.keys(TIERS), LABELS = ['Part-Time (~10 hrs/wk)','Solid Full-Time','Strong Full-Time','Top Closer'];
+  let tierKey='mixed', mix=[5,6,2], shopsPerMonth=12, retentionPct=88, ownership=50, margin=60;
+  const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
+  const rounded = (n,d) => Number((n*2n+d)/(2n*d));
+  const set = (k,v) => { const e=$('[data-out="'+k+'"]'); if(e)e.textContent=v; };
+  function book(){return tierKey==='mixed'?mix:KEYS.map(k=>k===tierKey?shopsPerMonth:0);}
+  function project(counts){
+    const fresh=KEYS.reduce((s,k,i)=>s+counts[i]*TIERS[k].monthly*100,0);
+    const setup=KEYS.reduce((s,k,i)=>s+counts[i]*TIERS[k].setup*30,0);
+    const total=counts.reduce((a,b)=>a+b,0), rows=[];
+    let revenue=0n, active=0n, den=1n;
+    for(let m=1;m<=12;m++){
+      den*=100n; revenue=revenue*BigInt(retentionPct)+BigInt(fresh)*den;
+      active=active*BigInt(retentionPct)+BigInt(total)*den;
+      const recurring=rounded(revenue*20n,den*100n);
+      rows.push({m,setup,resid:recurring,total:setup+recurring,active:Number(active)/Number(den),revenue,den});
     }
-    return active;
+    return rows;
   }
-
-  function renderCalc() {
-    const t = TIERS[tierKey] || TIERS.core;
-    const setupCut = t.setup * 30;
-    const monthlyCut = t.monthly * 20;
-    const curve = cohortCurve(shopsPerMonth, retentionPct);
-    const allRows = [];
-    for (let m = 1; m <= 12; m++) {
-      const sC = shopsPerMonth * setupCut;
-      const rC = roundHalfUp(curve[m - 1] * monthlyCut);
-      allRows.push({ m, active: curve[m - 1], setup: sC, resid: rC, total: sC + rC });
+  function renderCalc(){
+    const counts=book(), rows=project(counts), last=rows[11], total=counts.reduce((a,b)=>a+b,0);
+    const sum=rows.reduce((s,r)=>s+r.total,0), monthly=rounded(last.revenue,last.den);
+    set('calc-shops',total+'/mo'+(tierKey==='mixed'?'':' ('+Number((total/4).toFixed(2))+'/wk)'));
+    for(const m of [1,6,12]){
+      const r=rows[m-1];set('calc-m'+m,money(r.total));
+      set('calc-m'+m+'-sub',money(r.setup)+' setup + '+money(r.resid)+' monthly');
     }
-    const rows = [allRows[0], allRows[2], allRows[5], allRows[11]];
-    const m1 = rows[0], m6 = rows[2], m12 = rows[3];
-    const cumSetups = shopsPerMonth * 12;
-    const cumClientMos = curve.reduce((a, b) => a + b, 0);
-    const cum12Total = allRows.reduce((a, row) => a + row.total, 0);
-    const wkRate = shopsPerMonth / 4;
-    const wkLabel = Number.isInteger(wkRate) ? `${wkRate}/wk` : `${wkRate.toFixed(1)}/wk`;
-    const churnPct = 100 - retentionPct;
-    const set = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
-    set('[data-out="calc-shops"]', `${shopsPerMonth}/mo (${wkLabel})`);
-    set('[data-out="calc-m1"]', fmtMoney(m1.total));
-    set('[data-out="calc-m1-sub"]', `${fmtClean(m1.setup)} setup + ${fmtMoney(m1.resid)} monthly`);
-    set('[data-out="calc-m6"]', fmtMoney(m6.total));
-    set('[data-out="calc-m6-sub"]', `${fmtClean(m6.setup)} setup + ${fmtMoney(m6.resid)} monthly`);
-    set('[data-out="calc-m12"]', fmtMoney(m12.total));
-    set('[data-out="calc-m12-sub"]', `${fmtMoney(m12.resid)}/mo monthly share (about ${Math.round(m12.active)} shops paying)`);
-    set('[data-out="calc-cum12"]', fmtMoney(cum12Total));
-    set('[data-out="calc-cum12-sub"]', `${cumSetups} setup payments + about ${Math.round(cumClientMos).toLocaleString('en-US')} monthly payments from painters`);
-    set(
-      '[data-out="calc-formula"]',
-      `Month 12 (${t.label}, ${shopsPerMonth} new shops a month, ${retentionPct}% still paying each month, so ${churnPct} in 100 leave): ${shopsPerMonth} × ${fmtClean(setupCut)} setup share = ${fmtMoney(m12.setup)}, plus about ${m12.active.toFixed(1)} paying shops × ${fmtClean(monthlyCut)} monthly share = ${fmtMoney(m12.resid)}, which is ${fmtMoney(m12.total)} that month. First 12 months total: ${fmtMoney(cum12Total)}.`
-    );
-    const maxTotal = Math.max(m12.total, 1);
-    rows.forEach(row => {
-      const sEl = $(`[data-bar-setup="${row.m}"]`), rEl = $(`[data-bar-resid="${row.m}"]`), vEl = $(`[data-bar-val="${row.m}"]`);
-      if (sEl) sEl.style.width = ((row.setup / maxTotal) * 100).toFixed(2) + '%';
-      if (rEl) rEl.style.width = ((row.resid / maxTotal) * 100).toFixed(2) + '%';
-      if (vEl) vEl.textContent = fmtMoney(row.total);
+    set('calc-cum12',money(sum));set('calc-cum12-sub',total*12+' new shops over 12 months');
+    set('calc-active','About '+last.active.toFixed(1)+' paying shops in month 12 · '+money(monthly)+'/mo recurring revenue');
+    set('calc-formula','Month 12: '+money(last.setup)+' setup share + '+money(last.resid)+' monthly share = '+money(last.total)+'.');
+    const max=Math.max(1,last.total);
+    for(const m of [1,3,6,12]){const r=rows[m-1];$('[data-bar-setup="'+m+'"]').style.width=r.setup/max*100+'%';$('[data-bar-resid="'+m+'"]').style.width=r.resid/max*100+'%';$('[data-bar-val="'+m+'"]').textContent=money(r.total);}
+    $$('[data-calc-tier]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.calcTier===tierKey)));
+    $$('[data-calc-ret]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.calcRet===retentionPct)));
+    $$('[data-preset]').forEach((b,i)=>{
+      const v=PRESETS[tierKey][i], c=tierKey==='mixed'?v:KEYS.map(k=>k===tierKey?v:0);
+      b.setAttribute('aria-pressed',String(c.every((n,j)=>n===counts[j])));
+      b.querySelector('.pace-tag').textContent=LABELS[i];
+      b.querySelector('.pace-num').textContent=c.reduce((a,n)=>a+n,0)+'/mo';
+      b.querySelector('.pace-sub').textContent=tierKey==='mixed'?c[0]+' Starter + '+c[1]+' Core + '+c[2]+' Full':TIERS[tierKey].label+' · '+Number((v/4).toFixed(2))+'/wk';
     });
-    $$('[data-pace-shops]').forEach(btn => {
-      const n = Number(btn.dataset.paceShops);
-      btn.setAttribute('aria-pressed', String(n === shopsPerMonth));
-      const pCurve = cohortCurve(n, retentionPct);
-      const pM12 = n * setupCut + roundHalfUp(pCurve[11] * monthlyCut);
-      let pCum12 = 0;
-      for (let m = 0; m < 12; m++) pCum12 += n * setupCut + roundHalfUp(pCurve[m] * monthlyCut);
-      const numEl = btn.querySelector('.pace-num'), subEl = btn.querySelector('.pace-sub');
-      if (numEl) numEl.textContent = fmtMoney(pM12) + '/mo';
-      if (subEl) subEl.textContent = `Month 12 pay · ${fmtMoney(pCum12)} over 12 months`;
-    });
-    $$('[data-calc-tier]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.calcTier === tierKey)));
-    $$('[data-calc-ret]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.calcRet) === retentionPct)));
-    const minus = $('[data-calc-step="-1"]'), plus = $('[data-calc-step="1"]');
-    if (minus) minus.disabled = shopsPerMonth <= 1;
-    if (plus) plus.disabled = shopsPerMonth >= 30;
+    $('[data-single-stepper]').hidden=tierKey==='mixed';$('[data-mix-steppers]').hidden=tierKey!=='mixed';
+    $$('[data-mix-value]').forEach((e,i)=>e.textContent=mix[i]+'/mo');
+    $$('[data-mix-step]').forEach(b=>{const i=+b.dataset.mixIndex; b.disabled=+b.dataset.mixStep<0?mix[i]===0:mix[i]>=MIXMAX[i];});
+    $$('[data-calc-step]').forEach(b=>b.disabled=+b.dataset.calcStep<0?shopsPerMonth<=1:shopsPerMonth>=LIMITS[tierKey]);
+    $$('[data-own]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.own===ownership)));
+    $$('[data-margin]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.margin===margin)));
+    const profit=rounded(last.revenue*BigInt(margin*ownership),last.den*10000n);
+    const low=rounded(last.revenue*BigInt(12*2*ownership),last.den*100n), high=rounded(last.revenue*BigInt(12*3*ownership),last.den*100n);
+    set('own-month',money(profit));set('own-year',money(profit*12)+' annualized at this monthly run rate');
+    set('commission-month',money(last.resid));set('commission-total',money(last.total)+' including setup share');
+    set('own-asset',money(low)+' to '+money(high));
+    set('own-formula',money(monthly)+' × '+margin+'% margin × '+ownership+'% ownership = '+money(profit)+'/mo (rounded from the unrounded book).');
+    set('asset-formula',money(rounded(last.revenue*12n,last.den))+' annualized recurring revenue × 2 to 3 × '+ownership+'% ownership.');
+    const rate=margin*ownership/100, threshold=2000/margin;
+    const earned=monthly>=5000000?50:monthly>=3500000?35:monthly>=2000000?20:monthly>=1000000?10:0;
+    set('own-earned','At this modeled revenue, the earn-only path would qualify for '+earned+'% after 3 consecutive verified months'+(earned<ownership?'; the selected '+ownership+'% requires investment or a separate written earn-in.':'.')+' Selecting a share here does not grant ownership.');
+    set('own-crossover','Profit share is '+Number(rate.toFixed(2))+'% of revenue versus 20% recurring commission. '+(rate>20?'Ownership pays '+Number(((rate/20-1)*100).toFixed(1))+'% more recurring income.':rate===20?'The recurring payments are equal.':'Commission pays more recurring income at this setting.')+' Break-even ownership: '+threshold.toFixed(2)+'% at this margin.');
+    const first=rows.find(r=>rounded(r.revenue*BigInt(margin*ownership),r.den*10000n)>r.total);
+    set('own-cash-crossover',total===0?'Add shops to compare total monthly cash.':first?'Profit share first exceeds commission including setup in month '+first.m+' of this 12-month model.':'Commission including setup stays ahead through month 12 while new closes continue.');
   }
-
-  $$('[data-calc-tier]').forEach(b => b.addEventListener('click', () => { tierKey = b.dataset.calcTier; renderCalc(); }));
-  $$('[data-calc-ret]').forEach(b => b.addEventListener('click', () => { retentionPct = Number(b.dataset.calcRet) || 88; renderCalc(); }));
-  $$('[data-pace-shops]').forEach(b => b.addEventListener('click', () => { shopsPerMonth = Number(b.dataset.paceShops) || 20; renderCalc(); }));
-  $$('[data-calc-step]').forEach(b => b.addEventListener('click', () => {
-    shopsPerMonth = Math.max(1, Math.min(30, shopsPerMonth + (Number(b.dataset.calcStep) || 0)));
-    renderCalc();
-  }));
+  $$('[data-calc-tier]').forEach(b=>b.addEventListener('click',()=>{tierKey=b.dataset.calcTier;if(tierKey!=='mixed')shopsPerMonth=PRESETS[tierKey][1];renderCalc();}));
+  $$('[data-preset]').forEach(b=>b.addEventListener('click',()=>{const v=PRESETS[tierKey][+b.dataset.preset];if(tierKey==='mixed')mix=[...v];else shopsPerMonth=v;renderCalc();}));
+  $$('[data-calc-ret]').forEach(b=>b.addEventListener('click',()=>{retentionPct=+b.dataset.calcRet;renderCalc();}));
+  $$('[data-calc-step]').forEach(b=>b.addEventListener('click',()=>{shopsPerMonth=Math.max(1,Math.min(LIMITS[tierKey],shopsPerMonth+(+b.dataset.calcStep)));renderCalc();}));
+  $$('[data-mix-step]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.mixIndex;mix[i]=Math.max(0,Math.min(MIXMAX[i],mix[i]+(+b.dataset.mixStep)));renderCalc();}));
+  $$('[data-own]').forEach(b=>b.addEventListener('click',()=>{ownership=+b.dataset.own;renderCalc();}));
+  $$('[data-margin]').forEach(b=>b.addEventListener('click',()=>{margin=+b.dataset.margin;renderCalc();}));
 
   /* 6. Closer Prospect CRM (working sample, 3 fictional accounts). Every highlighted control is a real button with a visible state change. */
   const crmRoot = $('[data-crm-demo]');
@@ -469,7 +430,7 @@
       }
     };
     const STAGES = ['New Lead', 'Contacted', 'Demo Sent', 'Discussing the quote', 'Closed'];
-    const CRM_KEY = 'sf-crm-demo-r4';
+    const CRM_KEY = 'sf-crm-demo-row1802';
     let activeId = 'summit';
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(CRM_KEY) || '{}'); } catch {}

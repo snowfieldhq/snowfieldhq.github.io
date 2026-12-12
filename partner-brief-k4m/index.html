@@ -210,7 +210,7 @@
       </li>
       <li>
         <div class="pb-step-head"><span class="pb-step-num">4</span><h3>Close it, or hand it to Jordan</h3></div>
-        <p>Close the deal yourself, or book a <span class="nowrap">15-minute</span> call where Jordan writes the quote. Snowfield sends the invoice and pays your share from what the painter actually pays, under a written partner agreement.</p>
+        <p>Close the deal yourself, or book a <span class="nowrap">15-minute</span> call where Jordan, Snowfield&rsquo;s founder, writes the quote. Snowfield sends the invoice and pays your share from what the painter actually pays, under a written partner agreement.</p>
       </li>
     </ol>
   </section>
@@ -264,7 +264,7 @@
         </div>
 
         <div>
-          <span class="crm-lbl">What we found missing <small>(tap each one when you bring it up on the call)</small></span>
+          <span class="crm-lbl">What to ask the owner <small>(tap each one when you bring it up on the call)</small></span>
           <div class="crm-gaps" data-crm="gaps" role="group" aria-label="Gaps spotted for this prospect"></div>
           <p class="crm-count" data-crm="gapcount" role="status">0 of 4 raised on the call.</p>
         </div>
@@ -349,31 +349,7 @@
 
     <div class="read-box">
       <h3>How the calculator works</h3>
-      <p>Pick a package and how many new shops you close each month. Some painters will cancel, so the calculator assumes <strong>88 of every 100 paying shops are still paying the next month</strong>. You can switch that to 82 or 92. You will see your pay for month 1, month 6, month 12, and your first 12 months in total. These are examples, not results: Snowfield has no paying clients yet, so there is no history to base sales or cancellations on.</p>
-    </div>
-
-    <p class="calc-note" style="margin:0 0 8px">The calculator counts new shops per month. The weekly numbers assume 4 selling weeks a month, or 48 a year.</p>
-    <div class="pace-grid" role="group" aria-label="Quick pace choices">
-      <button type="button" class="pace-tile" data-pace-shops="4" aria-pressed="false">
-        <span class="pace-tag">Part time &middot; one a week (about 10 hrs)</span>
-        <span class="pace-num">$2,501.99/mo</span>
-        <span class="pace-sub">Month 12 pay</span>
-      </button>
-      <button type="button" class="pace-tile" data-pace-shops="12" aria-pressed="false">
-        <span class="pace-tag">Strong &middot; 3 a week</span>
-        <span class="pace-num">$7,505.96/mo</span>
-        <span class="pace-sub">Month 12 pay</span>
-      </button>
-      <button type="button" class="pace-tile" data-pace-shops="20" aria-pressed="true">
-        <span class="pace-tag">One a day &middot; 5 a week</span>
-        <span class="pace-num">$12,509.93/mo</span>
-        <span class="pace-sub">Month 12 pay</span>
-      </button>
-      <button type="button" class="pace-tile" data-pace-shops="24" aria-pressed="false">
-        <span class="pace-tag">Top closer &middot; 6 a week</span>
-        <span class="pace-num">$15,011.92/mo</span>
-        <span class="pace-sub">Month 12 pay</span>
-      </button>
+      <p>Start with a mixed book or pick a single package. Lower-priced Starter sales use faster paces; Full sales need more discovery and a demo. Part-Time is about 10 hours a week. The Full-Time paces assume a motivated closer working the book as a full-time job, and Strong Full-Time in the Mixed Book, Core or Full passes $100,000 in pay over the first 12 months. Some painters will cancel, so the calculator assumes <strong>88 of every 100 paying shops are still paying the next month</strong>. You can switch that to 82 or 92. Choose a pace and adjust each package below. Paces are planning assumptions, not measured close rates or conversion percentages. These are examples, not results: Snowfield has no paying clients yet, so there is no history to base sales or cancellations on.</p>
     </div>
 
     <div class="calc-card" data-calc="1" aria-label="Interactive partner pay calculator">
@@ -381,16 +357,17 @@
         <div class="calc-grp">
           <span class="calc-lbl">Package</span>
           <div class="seg-row" role="group" aria-label="Package">
+            <button type="button" class="seg-pill" data-calc-tier="mixed" aria-pressed="true">Mixed Book<br><small>Starter + Core + Full</small></button>
             <button type="button" class="seg-pill" data-calc-tier="starter" aria-pressed="false">Starter<br><small>$297 + $99/mo</small></button>
-            <button type="button" class="seg-pill" data-calc-tier="core" aria-pressed="true">Core<br><small>$1,000 + $249/mo</small></button>
+            <button type="button" class="seg-pill" data-calc-tier="core" aria-pressed="false">Core<br><small>$1,000 + $249/mo</small></button>
             <button type="button" class="seg-pill" data-calc-tier="full" aria-pressed="false">Full<br><small>$2,000 + $399/mo</small></button>
           </div>
         </div>
-        <div class="calc-grp">
+        <div class="calc-grp" data-single-stepper hidden>
           <span class="calc-lbl">New shops you close each month</span>
           <div class="stepper">
             <button type="button" class="step-btn" data-calc-step="-1" aria-label="One fewer shop a month">&minus;</button>
-            <span class="step-val" data-out="calc-shops">20/mo (5/wk)</span>
+            <span class="step-val" data-out="calc-shops">13/mo</span>
             <button type="button" class="step-btn" data-calc-step="1" aria-label="One more shop a month">+</button>
           </div>
         </div>
@@ -404,6 +381,8 @@
         </div>
       </div>
 
+<p class="calc-note">Starter: a short first-call decision. Core: a demo and follow-up. Full: discovery across all 6 tools. Weekly equivalents use 4 selling weeks per month.</p>
+      <div class="pace-grid" role="group" aria-label="Package-specific closing paces"><button type="button" class="pace-tile" data-preset="0" aria-pressed="false"><span class="pace-tag"></span><span class="pace-num"></span><span class="pace-sub"></span></button><button type="button" class="pace-tile" data-preset="1" aria-pressed="false"><span class="pace-tag"></span><span class="pace-num"></span><span class="pace-sub"></span></button><button type="button" class="pace-tile" data-preset="2" aria-pressed="false"><span class="pace-tag"></span><span class="pace-num"></span><span class="pace-sub"></span></button><button type="button" class="pace-tile" data-preset="3" aria-pressed="false"><span class="pace-tag"></span><span class="pace-num"></span><span class="pace-sub"></span></button></div><div class="mix-steppers" data-mix-steppers><div><span class="calc-lbl">Starter per month</span><div class="stepper"><button type="button" class="step-btn" data-mix-index="0" data-mix-step="-1" aria-label="Fewer Starter shops">−</button><span class="step-val" data-mix-value="0"></span><button type="button" class="step-btn" data-mix-index="0" data-mix-step="1" aria-label="More Starter shops">+</button></div></div><div><span class="calc-lbl">Core per month</span><div class="stepper"><button type="button" class="step-btn" data-mix-index="1" data-mix-step="-1" aria-label="Fewer Core shops">−</button><span class="step-val" data-mix-value="1"></span><button type="button" class="step-btn" data-mix-index="1" data-mix-step="1" aria-label="More Core shops">+</button></div></div><div><span class="calc-lbl">Full per month</span><div class="stepper"><button type="button" class="step-btn" data-mix-index="2" data-mix-step="-1" aria-label="Fewer Full shops">−</button><span class="step-val" data-mix-value="2"></span><button type="button" class="step-btn" data-mix-index="2" data-mix-step="1" aria-label="More Full shops">+</button></div></div></div><p class="calc-note" data-out="calc-active">About 85.0 paying shops in month 12 · $18,216.04/mo recurring revenue</p>
       <div class="snowball-box">
         <div class="snowball-head">
           <strong>Your pay by month</strong>
@@ -413,22 +392,34 @@
           </div>
         </div>
         <div class="bars">
-          <div class="bar-row"><span class="bar-m">Month 1</span><div class="bar-track"><div class="bar-seg-setup" data-bar-setup="1" style="width:47.96%"></div><div class="bar-seg-resid" data-bar-resid="1" style="width:7.96%"></div></div><span class="bar-val" data-bar-val="1">$6,996.00</span></div>
-          <div class="bar-row"><span class="bar-m">Month 3</span><div class="bar-track"><div class="bar-seg-setup" data-bar-setup="3" style="width:47.96%"></div><div class="bar-seg-resid" data-bar-resid="3" style="width:21.13%"></div></div><span class="bar-val" data-bar-val="3">$8,643.78</span></div>
-          <div class="bar-row"><span class="bar-m">Month 6</span><div class="bar-track"><div class="bar-seg-setup" data-bar-setup="6" style="width:47.96%"></div><div class="bar-seg-resid" data-bar-resid="6" style="width:35.54%"></div></div><span class="bar-val" data-bar-val="6">$10,445.45</span></div>
-          <div class="bar-row"><span class="bar-m">Month 12</span><div class="bar-track"><div class="bar-seg-setup" data-bar-setup="12" style="width:47.96%"></div><div class="bar-seg-resid" data-bar-resid="12" style="width:52.04%"></div></div><span class="bar-val" data-bar-val="12">$12,509.93</span></div>
+          <div class="bar-row"><span class="bar-m">Month 1</span><div class="bar-track"><div class="bar-seg-setup" data-bar-setup="1" style="width:48.6055%"></div><div class="bar-seg-resid" data-bar-resid="1" style="width:7.86321%"></div></div><span class="bar-val" data-bar-val="1">$6,996.00</span></div>
+          <div class="bar-row"><span class="bar-m">Month 3</span><div class="bar-track"><div class="bar-seg-setup" data-bar-setup="3" style="width:48.6055%"></div><div class="bar-seg-resid" data-bar-resid="3" style="width:20.8721%"></div></div><span class="bar-val" data-bar-val="3">$8,643.78</span></div>
+          <div class="bar-row"><span class="bar-m">Month 6</span><div class="bar-track"><div class="bar-seg-setup" data-bar-setup="6" style="width:48.6055%"></div><div class="bar-seg-resid" data-bar-resid="6" style="width:35.0958%"></div></div><span class="bar-val" data-bar-val="6">$10,445.45</span></div>
+          <div class="bar-row"><span class="bar-m">Month 12</span><div class="bar-track"><div class="bar-seg-setup" data-bar-setup="12" style="width:48.6055%"></div><div class="bar-seg-resid" data-bar-resid="12" style="width:51.3945%"></div></div><span class="bar-val" data-bar-val="12">$12,509.93</span></div>
         </div>
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi"><span class="kpi-k">Month 1 pay</span><span class="kpi-v" data-out="calc-m1">$6,996.00</span><span class="kpi-s" data-out="calc-m1-sub">$6,000 setup + $996.00 monthly</span></div>
-        <div class="kpi"><span class="kpi-k">Month 6 pay</span><span class="kpi-v" data-out="calc-m6">$10,445.45</span><span class="kpi-s" data-out="calc-m6-sub">$6,000 setup + $4,445.45 monthly</span></div>
-        <div class="kpi"><span class="kpi-k">Month 12 pay</span><span class="kpi-v" data-out="calc-m12">$12,509.93</span><span class="kpi-s" data-out="calc-m12-sub">$6,509.93/mo monthly share (about 131 shops paying)</span></div>
-        <div class="kpi"><span class="kpi-k">First 12 months, total</span><span class="kpi-v" data-out="calc-cum12">$123,860.52</span><span class="kpi-s" data-out="calc-cum12-sub">240 setup payments + about 1,041 monthly payments from painters</span></div>
+        <div class="kpi"><span class="kpi-k">Month 1 pay</span><span class="kpi-v" data-out="calc-m1">$4,002.90</span><span class="kpi-s" data-out="calc-m1-sub">$3,445.50 setup + $557.40 monthly</span></div>
+        <div class="kpi"><span class="kpi-k">Month 6 pay</span><span class="kpi-v" data-out="calc-m6">$5,933.34</span><span class="kpi-s" data-out="calc-m6-sub">$3,445.50 setup + $2,487.84 monthly</span></div>
+        <div class="kpi"><span class="kpi-k">Month 12 pay</span><span class="kpi-v" data-out="calc-m12">$7,088.71</span><span class="kpi-s" data-out="calc-m12-sub">$3,445.50 setup + $3,643.21 monthly</span></div>
+        <div class="kpi"><span class="kpi-k">First 12 months, total</span><span class="kpi-v" data-out="calc-cum12">$70,369.15</span><span class="kpi-s" data-out="calc-cum12-sub">156 new shops over 12 months</span></div>
       </div>
 
-      <p class="calc-formula" data-out="calc-formula">Month 12 (Core, 20 new shops a month, 88% still paying each month): 20 &times; $300 setup share = $6,000.00, plus about 130.7 paying shops &times; $49.80 monthly share = $6,509.93, which is $12,509.93 that month. First 12 months total: $123,860.52.</p>
-      <p class="calc-note">Across every setting here, your pay comes to 23.79%&nbsp;to&nbsp;25.79% of everything the painters pay in year 1 (27.50%&nbsp;to&nbsp;28.34% in month 1). These are examples from a proposal you can negotiate, not promised income. You are paid only from money Snowfield has collected, before taxes.</p>
+      <p class="calc-formula" data-out="calc-formula">Month 12: $3,445.50 setup share + $3,643.21 monthly share = $7,088.71.</p>
+      <p class="calc-note">Paid only on collected setup and monthly fees, before taxes. New shops pay their first monthly fee immediately; existing shops retain at the chosen rate. Prices, pace and retention stay constant for 12 months; no upsells, refunds or failed payments are modeled.</p>
+    </div>
+
+    <div class="read-box ownership-upside" id="ownership-upside">
+      <h3>Make more through ownership</h3>
+      <p>The same book you just modeled, with a different way to get paid.</p>
+      <div class="own-controls"><div><span class="calc-lbl">Ownership</span><div class="seg-row" role="group" aria-label="Ownership share"><button type="button" class="seg-pill" data-own="10" aria-pressed="false">10%</button><button type="button" class="seg-pill" data-own="25" aria-pressed="false">25%</button><button type="button" class="seg-pill" data-own="35" aria-pressed="false">35%</button><button type="button" class="seg-pill" data-own="50" aria-pressed="false">50%</button></div></div><div><span class="calc-lbl">Net operating margin</span><div class="seg-row" role="group" aria-label="Net operating margin"><button type="button" class="seg-pill" data-margin="50" aria-pressed="false">50%</button><button type="button" class="seg-pill" data-margin="60" aria-pressed="false">60%</button><button type="button" class="seg-pill" data-margin="70" aria-pressed="false">70%</button></div></div></div>
+      <p class="calc-note">Margin is a scenario after fulfillment, tools, advertising and operating labor, before owner distributions and personal taxes. These margins are unproven. This comparison replaces commission with profit share at every ownership setting; at 50%, replacement is the proposed deal.</p>
+      <div class="pb-cards own-paths"><article class="pv-card"><h4>Pure commission</h4><p>30% of setup + 20% of recurring fees. No capital contribution; your time is still at risk.</p><span class="calc-lbl">Month 12 recurring pay</span><strong class="own-money" data-out="commission-month">$3,643.21</strong><p data-out="commission-total">$7,088.71 including setup share</p><p>Equity asset: $0</p></article>
+      <article class="pv-card"><h4>Ownership profit share</h4><span class="calc-lbl">Month 12 profit share</span><strong class="own-money" data-out="own-month">$5,464.81</strong><p data-out="own-year">$65,577.72 annualized at this monthly run rate</p><span class="calc-lbl">Illustrative equity stake value</span><strong class="own-money asset-range" data-out="own-asset">$218,592.45 to $327,888.67</strong></article></div>
+      <p class="calc-formula" data-out="own-formula">$18,216.04 &times; 60% margin &times; 50% ownership = $5,464.81/mo (rounded from the unrounded book).</p><p class="calc-note" data-out="own-earned">At this modeled revenue, the earn-only path would qualify for 10% after 3 consecutive verified months; the selected 50% requires investment or a separate written earn-in. Selecting a share here does not grant ownership.</p><p class="calc-note" data-out="own-crossover">Profit share is 30% of revenue versus 20% recurring commission. Ownership pays 50% more recurring income. Break-even ownership: 33.33% at this margin.</p><p class="calc-note" data-out="own-cash-crossover">Commission including setup stays ahead through month 12 while new closes continue.</p>
+      <p class="calc-formula" data-out="asset-formula">$218,592.45 annualized recurring revenue &times; 2 to 3 &times; 50% ownership.</p>
+      <p class="calc-note">This month-12 scenario describes a possible future business, separate from today&rsquo;s $0-revenue asking price. The 2×–3× annualized recurring revenue range is an illustration once revenue is proven, not a current appraisal or a promised sale price. A service-heavy business may sell for less. Stake value assumes no debt, dilution or sale costs; a minority stake may need a discount and may have no buyer. Annualized profit is month 12 × 12, not first-year income. Distribution timing and retained cash must be agreed.</p>
     </div>
   </section>
 
@@ -465,8 +456,8 @@
     <div class="equity-grid">
       <article class="card cut">
         <span class="eq-name">Path 1 &middot; Earn it</span>
-        <span class="eq-pct">10%&ndash;35% ($0 in)</span>
-        <p class="eq-body">Put in $0. Earn ownership as the monthly revenue from shops you signed grows: <strong>10%</strong> at $10k a month, <strong>20%&nbsp;to&nbsp;25%</strong> at $25k a month, and <strong>30%&nbsp;to&nbsp;35%</strong> at $50k+ a month.</p>
+        <span class="eq-pct">10% to 50% ($0 in)</span>
+        <p class="eq-body">Put in $0. Earn ownership as the monthly revenue from shops you signed grows: <strong>10%</strong> at $10k a month, <strong>20%</strong> at $20k, <strong>35%</strong> at $35k, and <strong>50%</strong> at $50k a month while leading sales. These are total ownership levels, not added percentages. Verify collected recurring revenue from your book, net of refunds, for 3 consecutive months; sign vesting, attribution and departure terms before starting.</p>
         <span class="eq-bar">Earned as you sell</span>
       </article>
       <article class="card cut">
@@ -477,8 +468,8 @@
       </article>
       <article class="card cut">
         <span class="eq-name">Path 3 &middot; Invest on Day 1</span>
-        <span class="eq-pct">7.7%&ndash;29.4% on Day&nbsp;1</span>
-        <p class="eq-body">Invest at a $60k pre-money value (the company&rsquo;s value before your money goes in): <strong>$5k = 7.7%</strong>, <strong>$10k = 14.3%</strong>, <strong>$15k = 20.0%</strong>, <strong>$25k = 29.4%</strong>.</p>
+        <span class="eq-pct">10% to 50% on Day&nbsp;1</span>
+        <p class="eq-body">At the proposed $45k pre-money anchor (company value before investment): <strong>$5k = 10.0%</strong>, <strong>$10k = 18.2%</strong>, <strong>$15k = 25.0%</strong>, <strong>$25k = 35.7%</strong>, <strong>$45k = 50%</strong>. Ownership = investment ÷ (pre-money value + investment).</p>
         <span class="eq-bar">Your money funds the first builds</span>
       </article>
     </div>
@@ -516,24 +507,17 @@
         <span class="val-num">$0 collected so far</span>
         <p>No clients have been billed yet. The payment system works and has only run test payments. No one has put a sale value on the company&rsquo;s assets.</p>
       </div>
-      <div class="val-card">
-        <span class="val-k">2. Cost to rebuild it</span>
-        <span class="val-num">$24,000&ndash;$47,750</span>
-        <p>An estimate from build hours and hourly rates (midpoint $35,875), not money actually spent. The software and AI tools in use cost $499.99 a month. Earlier invoices are not reconciled yet.</p>
-      </div>
-      <div class="val-card anchor">
-        <span class="val-k">3. Proposed starting value</span>
-        <span class="val-num">$60,000 pre-money</span>
-        <p>Negotiable within $45k&nbsp;to&nbsp;$65k. This is our proposal, not an outside appraisal. It reflects the live 9-page site, the 6 tools, the client portal, and plans to bring the tools to other trades.</p>
-      </div>
+      <div class="val-card"><span class="val-k">2. What supports a price</span><span class="val-num">Built assets, unproven demand</span><p>The site and 6 tools exist. Build effort is not a resale appraisal; historical costs and recurring expenses are not reconciled. No revenue, margins or buyer demand support a precise value yet.</p></div>
+      <div class="val-card anchor"><span class="val-k">3. Proposed asking range</span><span class="val-num">$45,000 to $60,000</span><p>Proposed Day-1 anchor: $45,000 pre-money. Revisit $60,000+ after 5–10 paying shops demonstrate demand and collection. That is a negotiation step, not an automatic increase or outside appraisal.</p></div>
+
     </div>
 
-    <div class="half-box">
+<div class="read-box"><h3>Revenue reality check</h3><p>10 Core shops × $249 × 12 = $29,880 annual recurring revenue; $60,000 ÷ $29,880 = 2.01×. At 20 Core shops, annual recurring revenue is $59,760 and $60,000 ÷ $59,760 = 1.00×. These are hypothetical maintained books, not current sales. Setup fees are excluded.</p><p>There is no evidence yet to call $60,000 an overvaluation or undervaluation. Profitability, retention and transferability will determine what a buyer pays. <a href="https://www.bizbuysell.com/learning-center/guide/value-business/" target="_blank" rel="noopener">How business valuation works</a>.</p></div>    <div class="half-box">
       <h3>3 ways to reach 50/50 (negotiable)</h3>
       <div class="half-paths">
-        <div class="half-path"><strong>A. Earn it, $0 in</strong><span>Reach 50% ownership with no money in once verified monthly revenue hits $75,000+ and you lead sales.</span></div>
-        <div class="half-path"><strong>B. Invest, then earn the rest</strong><span>Invest $10k&nbsp;to&nbsp;$25k on Day 1 (14.3%&nbsp;to&nbsp;29.4%), then earn the rest of the way to 50% as monthly revenue is collected.</span></div>
-        <div class="half-path"><strong>C. Invest on Day 1, or buy in</strong><span>Invest at $60k pre-money: $5k buys 7.7%, and $60k buys 50%. That money funds builds. Or buy 50% from Jordan for $30k ($22.5k&nbsp;to&nbsp;$32.5k across the $45k&nbsp;to&nbsp;$65k range). A buy-in does not fund builds.</span></div>
+        <div class="half-path"><strong>A. Earn it, $0 in</strong><span>Reach 50% ownership with no money in once your verified collected recurring revenue reaches $50,000 a month for 3 consecutive months and you lead sales (about 201 Core shops: $50,000 ÷ $249, rounded up). The exact 10% / 20% / 35% / 50% milestones above apply.</span></div>
+        <div class="half-path"><strong>B. Invest, then earn the rest</strong><span>At $45k pre-money, $10k to $25k buys 18.2% to 35.7%. Your ownership is the greater of that purchased stake or the earned milestone, capped at 50%, never their sum. At $50k collected recurring revenue and sales leadership you reach 50%; investment funds builds and brings ownership forward.</span></div>
+        <div class="half-path"><strong>C. Invest on Day 1, or buy in</strong><span>At $45k pre-money, invest $45k into the company for 50%: $45k ÷ ($45k + $45k). Or buy half the existing shares for $22,500: $45k × 50%; that pays the seller, not the company. At a $60k anchor these become $60k and $30k respectively.</span></div>
       </div>
       <p class="calc-note">If you reach 50% ownership, the proposed deal replaces your commission with a share of profit after company expenses. A written agreement comes first, before any money or ownership changes hands.</p>
     </div>
@@ -543,7 +527,7 @@
 
   <section id="talk" class="spot" aria-labelledby="h-talk" data-name="Next Step">
     <figure class="horizon-fig">
-      <div class="horizon-media"><video id="horizon-vid" class="horizon-vid" autoplay muted loop playsinline preload="metadata" poster="art/snowfield-horizon-1200.webp" width="1200" height="675" aria-label="A person seen from behind on a sunlit snowfield, pointing at the low sun on the horizon"><source src="art/snowfield-horizon.mp4" type="video/mp4"><img src="art/snowfield-horizon-800.webp" srcset="art/snowfield-horizon-800.webp 800w, art/snowfield-horizon-1200.webp 1200w" sizes="(min-width:720px) 48rem, calc(100vw - 32px)" width="1200" height="675" alt="A person seen from behind on a sunlit snowfield, pointing at the low sun on the horizon"></video><button type="button" id="horizon-vid-ctl" class="vid-ctl">Pause Motion</button></div>
+      <div class="horizon-media"><video id="horizon-vid" class="horizon-vid" autoplay muted loop playsinline preload="metadata" poster="art/snowfield-horizon-1200.webp" width="1200" height="675" aria-label="A person seen from behind on a sunlit snowfield, pointing at the low sun on the horizon"><source src="art/snowfield-horizon.mp4" type="video/mp4"><img src="art/snowfield-horizon-800.webp" srcset="art/snowfield-horizon-800.webp 800w, art/snowfield-horizon-1200.webp 1200w" sizes="(min-width:720px) 48rem, calc(100vw - 32px)" width="1200" height="675" alt="A person seen from behind on a sunlit snowfield, pointing at the low sun on the horizon"></video></div>
       <figcaption class="horizon-cap">Every painter you sign adds to your monthly pay. Sign enough of them and you can own a piece of our company.</figcaption>
     </figure>
 
@@ -551,7 +535,7 @@
       <h2 id="h-talk" data-living-beat="light-pass">Start with a <span class="nowrap">15-minute</span> call.</h2>
       <p>We will walk through the live demos together, pick the partner path that fits you, and plan your first 10 calls.</p>
       <p class="acts">
-        <a class="btn" href="mailto:jordan.masopust@gmail.com?subject=15-minute%20Snowfield%20sales%20partner%20call">Email Jordan for a <span class="nowrap">15-minute</span> call</a>
+        <a class="btn" href="mailto:jordan.masopust@gmail.com?subject=15-minute%20Snowfield%20sales%20partner%20call">Email Jordan for a&nbsp;15-minute&nbsp;call</a>
         <a class="btn btn-alt" href="../index.html" target="_blank" rel="noopener">Look at the live painting site &rarr;</a>
       </p>
     </div>
