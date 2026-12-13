@@ -1,10 +1,10 @@
-/* Snowfield public site runtime: reader-style surface & snow controls, whisper-subtle OKLab scroll gradient,
-   cached rAF-coalesced scroll engine, scroll-triggered Light-Pass, collapsible/scrubbable honeycomb,
-   and lazy snowfall + crystal-chamber explainer. */
+/* Snowfield public site runtime: reader-style surface & snow controls, static canonical grounds,
+   cached rAF-coalesced scroll engine, GPU-only reveal engine, scroll-triggered Light-Pass,
+   collapsible/scrubbable honeycomb, and lazy snowfall + crystal-chamber explainer. */
 (function () {
   const R = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   R.classList.add('js');
-  const wb = $('#wb') || R, pane = $('.pane') || document.body, veil = $('#tone-veil');
+  const wb = $('#wb') || R, pane = $('.pane') || document.body;
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
   const NAMES = { dark: 'Obsidian', paper: 'Paper', light: 'Light' };
   const STATIC_BG = { dark: '#0D0B12', paper: '#F5F2EB', light: '#FAF9FC' };
@@ -42,56 +42,9 @@
   let snow = null, stops = null, raf = 0, clock = 0, last = 0, gap = 28, cost = 0;
   const snowActive = () => on && density > 0 && !reduce.matches;
 
-  /* Whisper-subtle two-anchor OKLab scroll gradient (Obsidian stays true Obsidian black #0B0C11->#110B10,
-     span 6.16 <= 8; Warm Paper #F3F3EE->#F7F1ED, span 4.58; Light #F7F9FC->#FBF7FA, span 4.90;
-     stationary horizon washes with 4-decimal alpha precision; static u=0 under prefers-reduced-motion). */
-  const TONE_GRADIENT = {
-    dark: {
-      start: { bg: [11, 12, 17],    w1: [120, 62, 50, 0, 108, 184, 232, 0.032, 72], w2: [92, 54, 88, 100,  84, 144, 206, 0.016, 74] },
-      end:   { bg: [17, 11, 16],    w1: [120, 62, 50, 0, 216,  46, 140, 0.040, 72], w2: [92, 54, 88, 100, 186,  58, 144, 0.022, 74] }
-    },
-    paper: {
-      start: { bg: [243, 243, 238], w1: [120, 62, 50, 0,  29,  94, 134, 0.022, 72], w2: [92, 54, 88, 100,  56, 108, 154, 0.010, 74] },
-      end:   { bg: [247, 241, 237], w1: [120, 62, 50, 0, 196,  18, 114, 0.028, 72], w2: [92, 54, 88, 100, 164,  34, 104, 0.014, 74] }
-    },
-    light: {
-      start: { bg: [247, 249, 252], w1: [120, 62, 50, 0,  29,  94, 134, 0.022, 72], w2: [92, 54, 88, 100,  56, 108, 154, 0.010, 74] },
-      end:   { bg: [251, 247, 250], w1: [120, 62, 50, 0, 196,  18, 114, 0.028, 72], w2: [92, 54, 88, 100, 164,  34, 104, 0.014, 74] }
-    }
-  };
-  const s2l = v => { const c = v / 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
-  const l2s = c => Math.max(0, Math.min(255, Math.round((c <= .0031308 ? 12.92 * c : 1.055 * Math.pow(Math.max(0, c), 1 / 2.4) - .055) * 255)));
-  const rgb2lab = ([r8, g8, b8]) => {
-    const r = s2l(r8), g = s2l(g8), b = s2l(b8);
-    const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b);
-    const m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b);
-    const s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
-    return [.2104542553 * l + .7936177850 * m - .0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .8086757660 * s];
-  };
-  const lab2rgb = ([L, a, b]) => {
-    const l_ = L + .3963377774 * a + .2158037573 * b, m_ = L - .1055613458 * a - .0638541728 * b, s_ = L - .0894841775 * a - 1.2914855480 * b;
-    const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
-    return [l2s(4.0767416621 * l - 3.3077115913 * m + .2309699292 * s), l2s(-1.2684380046 * l + 2.6097574011 * m - .3413193965 * s), l2s(-.0041960863 * l - .7034186147 * m + 1.7076147010 * s)];
-  };
-  const lerpN = (a, b, t) => a + (b - a) * t;
-  const lerpRgb = (c0, c1, t) => {
-    if (t <= 0) return c0.slice();
-    if (t >= 1) return c1.slice();
-    const a = rgb2lab(c0), b = rgb2lab(c1);
-    return lab2rgb([lerpN(a[0], b[0], t), lerpN(a[1], b[1], t), lerpN(a[2], b[2], t)]);
-  };
-  const lerpWash = (a, b, t) => {
-    const c = lerpRgb([a[4], a[5], a[6]], [b[4], b[5], b[6]], t);
-    return [lerpN(a[0], b[0], t), lerpN(a[1], b[1], t), lerpN(a[2], b[2], t), lerpN(a[3], b[3], t), c[0], c[1], c[2], lerpN(a[7], b[7], t), lerpN(a[8], b[8], t)];
-  };
-  const fmtWash = (w1, w2) => {
-    const mk = w => `radial-gradient(${Math.round(w[0])}% ${Math.round(w[1])}% at ${Math.round(w[2])}% ${Math.round(w[3])}%,rgba(${Math.round(w[4])},${Math.round(w[5])},${Math.round(w[6])},${Number(w[7].toFixed(4))}),transparent ${Math.round(w[8])}%)`;
-    return w2[7] > .005 ? mk(w1) + ',' + mk(w2) : mk(w1);
-  };
-
   /* Cached scroll geometry: zero getBoundingClientRect / scrollHeight reads inside hot scroll ticks. */
   const cache = { dirty: true, sh: 0, ih: 0, rawMax: 0, max: 1, wxPts: [], secPts: [] };
-  const toneMemo = { key: '', bg: '', wash: '', mood: '' };
+  const toneMemo = { key: '', bg: '', mood: '' };
   function invalidateCache() { cache.dirty = true; }
   function ensureCache() {
     const se = document.scrollingElement || R;
@@ -104,25 +57,12 @@
     return cache;
   }
 
+  /* Fixed canonical grounds (Obsidian #0D0B12, Paper #F5F2EB, Light #FAF9FC) - zero scroll shade shifts, even under reduced motion. */
   function syncTone(force) {
     const sc = ensureCache();
-    const th = TONE_GRADIENT[R.dataset.theme] ? R.dataset.theme : 'light';
-    const arc = TONE_GRADIENT[th], sy = scrollY;
-    let u = 0, bgCss = '', washCss = 'none';
-    if (!gradOn && !reduce.matches) {
-      bgCss = STATIC_BG[th] || '#FAF9FC';
-      washCss = 'none';
-    } else {
-      u = reduce.matches ? 0 : (sc.rawMax > 0 ? Math.max(0, Math.min(1, sy / sc.rawMax)) : 0);
-      const st = u <= 0 ? arc.start : u >= 1 ? arc.end : {
-        bg: lerpRgb(arc.start.bg, arc.end.bg, u),
-        w1: lerpWash(arc.start.w1, arc.end.w1, u),
-        w2: lerpWash(arc.start.w2, arc.end.w2, u)
-      };
-      bgCss = `rgb(${Math.round(st.bg[0])}, ${Math.round(st.bg[1])}, ${Math.round(st.bg[2])})`;
-      washCss = fmtWash(st.w1, st.w2);
-    }
-    const key = th + '|' + (gradOn ? 'g' : 's') + '|' + bgCss + '|' + washCss;
+    const th = STATIC_BG[R.dataset.theme] ? R.dataset.theme : 'light';
+    const bgCss = STATIC_BG[th] || '#FAF9FC';
+    const key = th + '|s|' + bgCss;
     if (force || toneMemo.key !== key) {
       toneMemo.key = key;
       if (force || toneMemo.bg !== bgCss) {
@@ -133,15 +73,11 @@
         if (pane && pane !== document.body) pane.style.backgroundColor = bgCss;
         if (meta) meta.content = bgCss;
       }
-      if (veil && (force || toneMemo.wash !== washCss)) {
-        toneMemo.wash = washCss;
-        veil.style.backgroundImage = washCss;
-      }
-      const phase = u < .5 ? 'dawn' : 'dusk';
-      if (pane.dataset.tone !== phase) pane.dataset.tone = phase;
+      if (pane.dataset.tone !== 'static') pane.dataset.tone = 'static';
     }
-    pane.dataset.gradU = u.toFixed(3);
+    pane.dataset.gradU = '0.000';
     if (snow && sc.wxPts.length && typeof snow.setMood === 'function' && skyMode === 'calm') {
+      const sy = scrollY;
       let mood = sc.wxPts[0].mood;
       for (let i = 0; i < sc.wxPts.length; i++) if (sc.wxPts[i].triggerY <= sy) mood = sc.wxPts[i].mood;
       if (toneMemo.mood !== mood) { toneMemo.mood = mood; snow.setMood(mood); }
@@ -156,8 +92,8 @@
     menu.style.right = Math.min(rightGap, Math.max(10, innerWidth - 326)) + 'px';
   }
   function closeMenus(refocusBtn) {
-    if (surfMenu && !surfMenu.hidden) { surfMenu.hidden = true; surfBtn.setAttribute('aria-expanded', 'false'); }
-    if (snowMenu && !snowMenu.hidden) { snowMenu.hidden = true; snowBtn.setAttribute('aria-expanded', 'false'); }
+    if (surfMenu && !surfMenu.hidden) { surfMenu.classList.remove('is-open'); surfMenu.hidden = true; surfBtn.setAttribute('aria-expanded', 'false'); }
+    if (snowMenu && !snowMenu.hidden) { snowMenu.classList.remove('is-open'); snowMenu.hidden = true; snowBtn.setAttribute('aria-expanded', 'false'); }
     if (refocusBtn) { try { refocusBtn.focus({ preventScroll: true }); } catch {} }
   }
   function toggleMenu(kind) {
@@ -166,10 +102,17 @@
     const otherMenu = isSurf ? snowMenu : surfMenu, otherBtn = isSurf ? snowBtn : surfBtn;
     if (!menu || !btn || btn.disabled) return;
     const open = menu.hidden;
-    if (otherMenu && !otherMenu.hidden) { otherMenu.hidden = true; otherBtn.setAttribute('aria-expanded', 'false'); }
-    menu.hidden = !open;
-    btn.setAttribute('aria-expanded', String(open));
-    if (open) { positionMenu(menu, btn); syncSurfaceUI(); syncSnowUI(); }
+    if (otherMenu && !otherMenu.hidden) { otherMenu.classList.remove('is-open'); otherMenu.hidden = true; otherBtn.setAttribute('aria-expanded', 'false'); }
+    if (open) {
+      menu.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      positionMenu(menu, btn); syncSurfaceUI(); syncSnowUI();
+      requestAnimationFrame(() => menu.classList.add('is-open'));
+    } else {
+      menu.classList.remove('is-open');
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    }
   }
 
   function syncSurfaceUI() {
@@ -178,15 +121,6 @@
     surfBtn.querySelector('.lbl').textContent = n;
     surfBtn.setAttribute('aria-label', 'Page color: ' + n);
     $$('[data-theme-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themePick === th)));
-    const effectiveGrad = gradOn && !reduce.matches;
-    $$('[data-grad-pick]').forEach(b => {
-      b.disabled = reduce.matches && b.dataset.gradPick === 'on';
-      b.setAttribute('aria-pressed', String((b.dataset.gradPick === 'on') === effectiveGrad));
-    });
-    const gd = $('[data-grad-desc]');
-    if (gd) gd.textContent = reduce.matches
-      ? 'Your device is set to reduce motion, so the background stays still.'
-      : (gradOn ? 'Whisper glide slowly shifts the background color as you scroll. Obsidian stays true black.' : 'Static keeps the background one color.');
   }
 
   function syncSnowUI(customMsg) {
@@ -217,18 +151,16 @@
     if (!NAMES[next]) return;
     R.dataset.theme = next;
     store('sf-surface', next);
-    toneMemo.key = ''; toneMemo.bg = ''; toneMemo.wash = '';
+    toneMemo.key = ''; toneMemo.bg = '';
     syncSurfaceUI();
     syncTone(true);
     fit();
   }
 
-  function setGradientMode(enabled) {
-    gradOn = Boolean(enabled);
-    store('sf-grad', gradOn ? 'on' : 'off');
-    toneMemo.key = ''; toneMemo.bg = ''; toneMemo.wash = '';
-    syncSurfaceUI();
+  function setGradientMode() {
+    gradOn = false;
     syncTone(true);
+    return false;
   }
 
   function setSnowDensity(val) {
@@ -298,6 +230,7 @@
   const navBtns = [$('#services-drop'), $('#nav-toggle')].filter(Boolean);
   function closeNav(refocus) {
     if (!navMenu || navMenu.hidden) return;
+    navMenu.classList.remove('is-open');
     navMenu.hidden = true;
     navBtns.forEach(b => b.setAttribute('aria-expanded', 'false'));
     if (refocus) { try { refocus.focus({ preventScroll: true }); } catch {} }
@@ -306,11 +239,14 @@
     if (!navMenu) return;
     const open = navMenu.hidden;
     closeMenus();
-    navMenu.hidden = !open;
-    navBtns.forEach(b => b.setAttribute('aria-expanded', String(open)));
     if (open) {
+      navMenu.hidden = false;
+      navBtns.forEach(b => b.setAttribute('aria-expanded', 'true'));
       const r = btn.getBoundingClientRect();
       navMenu.style.left = Math.max(10, Math.min(Math.round(r.left), Math.max(10, innerWidth - 350))) + 'px';
+      requestAnimationFrame(() => navMenu.classList.add('is-open'));
+    } else {
+      closeNav();
     }
   }));
   const navCloseBtn = $('[data-close="nav"]');
@@ -355,8 +291,8 @@
   loadDemoState();
 
 
-  /* Estimate Writer: written walkthrough notes -> worked estimate (3 recorded runs) */
-  const EW_JOBS = {"ext": {"notes": "4812 N Wrenfield, the Hendersons. 2-story cedar siding, about 2,850 sq ft. Heavy peeling on the south and west sides, the rest is solid. 2 south window sills feel soft, need to check them. 18 wood windows, frames and sills only, the sashes were done last year. Soffits, fascia and gutters, about 310 ft. They want Alabaster on the body, Duration satin, 2 coats. Shutters stay as they are. Flat yard, easy ladder access all the way around. They want it done in May.", "steps": [["Hours, crew and gear match", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Wash, mask and set up<\/i><b>8 hrs<\/b><\/span><span class=\"ew-row\"><i>Scrape, sand and spot-prime<small>all 2,850 sq ft of siding, heaviest south and west, at your peeling-paint rate of 130 sq ft an hour<\/small><\/i><b>22 hrs<\/b><\/span><span class=\"ew-row\"><i>Caulk and fill<\/i><b>6 hrs<\/b><\/span><span class=\"ew-row\"><i>Siding, 2 coats, sprayed and back-brushed<small>2,850 &times; 2 &divide; 220 sq ft an hour<\/small><\/i><b>26 hrs<\/b><\/span><span class=\"ew-row\"><i>Soffits, fascia and gutters<small>310 ft &divide; 31 ft an hour<\/small><\/i><b>10 hrs<\/b><\/span><span class=\"ew-row\"><i>18 window frames and sills<small>18 &times; 45 min<\/small><\/i><b>14 hrs<\/b><\/span><span class=\"ew-row\"><i>Cleanup and final walk<\/i><b>4 hrs<\/b><\/span><span class=\"ew-row ew-sum\"><i>Crew hours &middot; 3 painters, about 4 days<\/i><b>90 hrs<\/b><\/span><\/span><span class=\"ew-gear\"><b>Gear needed:<\/b> 24 ft and 32 ft extension ladders, Graco 495 airless sprayer, moisture meter (no lift needed)<\/span>"], ["Paint", "<span class=\"ew-line\">Body: 2,850 &times; 2 &divide; 300 sq ft a gallon on dry cedar = 19 gal. Trim, soffits, gutters and window frames: 4 gal. Oil primer for bare wood: 3 gal.<\/span><span class=\"ew-rows\"><span class=\"ew-row\"><i>23 gal finish<\/i><b>$1,564<\/b><\/span><span class=\"ew-row\"><i>3 gal oil primer<\/i><b>$144<\/b><\/span><span class=\"ew-row\"><i>caulk, tape, plastic, blades<\/i><b>$138<\/b><\/span><span class=\"ew-row ew-sum\"><i>Paint and supplies<\/i><b>$1,846<\/b><\/span><\/span>"], ["Cost and price, by your rules", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Labor, 90 hrs &times; $42<\/i><b>$3,780<\/b><\/span><span class=\"ew-row\"><i>Paint and supplies<\/i><b>$1,846<\/b><\/span><span class=\"ew-row\"><i>Direct cost<\/i><b>$5,626<\/b><\/span><span class=\"ew-row\"><i>You keep before overhead<\/i><b>$6,074<\/b><\/span><span class=\"ew-row ew-sum\"><i>Price at your 52% margin, to the nearest $50<\/i><b>$11,700<\/b><\/span><\/span>"], ["Before you send it", "<span class=\"ew-flags\"><span>The 2 soft south sills are not in the price. Added as an option at $185 each if probing says replace.<\/span><span>Your notes don&rsquo;t list the year the house was built. If it&rsquo;s before 1978, lead-safe prep adds hours. Ask the Hendersons before this goes out.<\/span><span>Shutters and sashes are out. The quote says so in writing, so nobody expects them on the last day.<\/span><\/span>"]], "result": "<div class=\"ew-est-head\"><span>Draft quote. Confirm the house age and inspect the soft sills before sending.<\/span><b>David &amp; Sarah Henderson<\/b><small>4812 N Wrenfield St, Indianapolis<\/small><\/div><ul class=\"est-spec-list\"><li>Wash, scrape, sand and oil-prime all peeling siding (south and west sides are the heaviest)<\/li><li>2 coats Sherwin-Williams Duration Exterior Satin, SW 7008 Alabaster, on 2,850 sq ft of cedar siding<\/li><li>Soffits, fascia, gutters, and 18 window frames and sills<\/li><\/ul><p class=\"ew-opt\"><b>Not included:<\/b> Shutters and window sashes<\/p><p class=\"ew-opt\"><b>Option:<\/b> Replace soft window sills: $185 each<\/p><div class=\"ew-total\"><span>Customer Price<\/span><b>$11,700<\/b><\/div><p class=\"ew-own-lbl\">Owner-only margin check (hidden from customer)<\/p><div class=\"ew-own\" aria-label=\"Owner-only job numbers\"><span><b>90<\/b> crew hours<\/span><span><b>$5,626<\/b> direct cost<\/span><span><b>$6,074<\/b> kept (51.9%)<\/span><\/div>", "crm": "henderson", "who": "David & Sarah Henderson", "price": "$11,700", "hrs": 90}, "com": {"notes": "Keystone Dental, 8820 Pellridge Crossing, Suite 210. Walked it with Greg Ortiz, the building manager. About 8,400 sq ft of wall: hallways, lobby, 9 exam rooms, offices. 9 ft ceilings, no lift needed. Walls only, 2 coats of scuff-resistant eggshell. Repose Gray in hallways and offices, Extra White in the exam rooms, navy accent wall in the lobby. 22 metal door frames in direct-to-metal semi-gloss. Has to happen Friday 6 PM to Sunday 4 PM. Patients are back Monday at 7 AM and there can&rsquo;t be any paint smell. Dental chairs and wall gear stay put, we mask around them. The building wants our insurance certificate before they hand over keys.", "steps": [["Hours, crew and gear match", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Protect floors, mask chairs and wall gear<\/i><b>12 hrs<\/b><\/span><span class=\"ew-row\"><i>Patch and spot-prime<\/i><b>10 hrs<\/b><\/span><span class=\"ew-row\"><i>Walls, 2 coats<small>8,400 &times; 2 &divide; 175 sq ft an hour, your furnished-office rate<\/small><\/i><b>96 hrs<\/b><\/span><span class=\"ew-row\"><i>22 metal door frames<small>22 &times; 30 min<\/small><\/i><b>11 hrs<\/b><\/span><span class=\"ew-row\"><i>Reset rooms and clean<\/i><b>9 hrs<\/b><\/span><span class=\"ew-row ew-sum\"><i>Crew hours &middot; 6 painters, 23 hours each: Friday 5, Saturday 11, Sunday 7<\/i><b>138 hrs<\/b><\/span><\/span><span class=\"ew-gear\"><b>Gear needed:<\/b> 6-painter weekend crew, step ladders, floor runners, plastic containment (9 ft ceilings, no lift)<\/span>"], ["Paint", "<span class=\"ew-line\">Walls: 8,400 &times; 2 &divide; 400 sq ft a gallon = 42 gal Scuff Tuff eggshell. Door frames: 2 gal direct-to-metal semi-gloss.<\/span><span class=\"ew-rows\"><span class=\"ew-row\"><i>42 gal wall finish<\/i><b>$1,932<\/b><\/span><span class=\"ew-row\"><i>2 gal direct-to-metal semi-gloss<\/i><b>$116<\/b><\/span><span class=\"ew-row\"><i>floor protection, plastic, tape<\/i><b>$160<\/b><\/span><span class=\"ew-row ew-sum\"><i>Paint and supplies<\/i><b>$2,208<\/b><\/span><\/span>"], ["Cost and price, by your rules", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Labor, 138 hrs &times; $48 at your night and weekend rate<\/i><b>$6,624<\/b><\/span><span class=\"ew-row\"><i>Paint and supplies<\/i><b>$2,208<\/b><\/span><span class=\"ew-row\"><i>Direct cost<\/i><b>$8,832<\/b><\/span><span class=\"ew-row\"><i>You keep before overhead<\/i><b>$9,568<\/b><\/span><span class=\"ew-row ew-sum\"><i>Price at your 52% margin, to the nearest $50<\/i><b>$18,400<\/b><\/span><\/span>"], ["Before you send it", "<span class=\"ew-flags\"><span>138 hours will not fit in a weekend with 4 painters (4 &times; 23 = 92). This job takes 6 painters.<\/span><span>Final coat has to be on by Sunday noon, with rooms reset and clean by 2 PM, so the office airs out before Monday 7 AM. Ask the building to leave the fans running all weekend.<\/span><span>Send the insurance certificate to Greg Ortiz with the quote. No certificate, no keys.<\/span><\/span>"]], "result": "<div class=\"ew-est-head\"><span>Draft quote. Book 6 painters and attach the insurance certificate before sending.<\/span><b>Keystone Dental Group<\/b><small>8820 Pellridge Crossing, Suite 210, Indianapolis<\/small><\/div><ul class=\"est-spec-list\"><li>Protect floors and mask around dental chairs and wall gear in 9 exam rooms<\/li><li>2 coats Sherwin-Williams Scuff Tuff eggshell on 8,400 sq ft of wall: SW 7015 Repose Gray, SW 7006 Extra White, navy lobby accent<\/li><li>22 metal door frames in Pro Industrial direct-to-metal semi-gloss<\/li><li>Work runs Friday 6 PM to Sunday 4 PM. Office is reset and odor-free for Monday 7 AM<\/li><\/ul><p class=\"ew-opt\"><b>Not included:<\/b> Ceilings, doors, and cabinets<\/p><div class=\"ew-total\"><span>Customer Price<\/span><b>$18,400<\/b><\/div><p class=\"ew-own-lbl\">Owner-only margin check (hidden from customer)<\/p><div class=\"ew-own\" aria-label=\"Owner-only job numbers\"><span><b>138<\/b> crew hours<\/span><span><b>$8,832<\/b> direct cost<\/span><span><b>$9,568<\/b> kept (52.0%)<\/span><\/div>", "crm": "dental-office", "who": "Keystone Dental Group", "price": "$18,400", "hrs": 138}, "int": {"notes": "The Whitfields, 318 W Hollin St, Zionsville. We painted their exterior in June 2025. Main floor: living room, dining room, hallway and the 2-story entryway, about 1,600 sq ft of wall. Walls only, a warm white, matte, 2 coats. Baseboards about 210 ft and 6 door frames in semi-gloss white. A few nail pops in the dining room. Entryway is 18 ft high, need the plank and the tall ladder. They want it done in January, family is visiting on the 24th.", "steps": [["Hours, crew and gear match", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Move furniture, mask and cover floors<\/i><b>5 hrs<\/b><\/span><span class=\"ew-row\"><i>Patch nail pops and sand<\/i><b>4 hrs<\/b><\/span><span class=\"ew-row\"><i>Walls, 2 coats<small>1,600 &times; 2 &divide; 160 sq ft an hour<\/small><\/i><b>20 hrs<\/b><\/span><span class=\"ew-row\"><i>High entryway work, plank and tall ladder<\/i><b>6 hrs<\/b><\/span><span class=\"ew-row\"><i>210 ft of baseboard and 6 door frames<\/i><b>8 hrs<\/b><\/span><span class=\"ew-row\"><i>Cleanup and walkthrough<\/i><b>3 hrs<\/b><\/span><span class=\"ew-row ew-sum\"><i>Crew hours &middot; 2 painters, 3 days<\/i><b>46 hrs<\/b><\/span><\/span><span class=\"ew-gear\"><b>Gear needed:<\/b> 18 ft entryway plank, tall extension ladder, canvas drop cloths, fine-finish trim setup<\/span>"], ["Paint", "<span class=\"ew-line\">Walls: 1,600 &times; 2 &divide; 400 sq ft a gallon = 8 gal matte. Trim: 1 gal semi-gloss.<\/span><span class=\"ew-rows\"><span class=\"ew-row\"><i>8 gal wall finish<\/i><b>$416<\/b><\/span><span class=\"ew-row\"><i>1 gal semi-gloss<\/i><b>$62<\/b><\/span><span class=\"ew-row\"><i>patch, tape, plastic<\/i><b>$86<\/b><\/span><span class=\"ew-row ew-sum\"><i>Paint and supplies<\/i><b>$564<\/b><\/span><\/span>"], ["Cost and price, by your rules", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Labor, 46 hrs &times; $42<\/i><b>$1,932<\/b><\/span><span class=\"ew-row\"><i>Paint and supplies<\/i><b>$564<\/b><\/span><span class=\"ew-row\"><i>Direct cost<\/i><b>$2,496<\/b><\/span><span class=\"ew-row\"><i>You keep before overhead<\/i><b>$2,704<\/b><\/span><span class=\"ew-row ew-sum\"><i>Price at your 52% margin, to the nearest $50<\/i><b>$5,200<\/b><\/span><\/span>"], ["Before you send it", "<span class=\"ew-flags\"><span>Starting by Tuesday, January 19 finishes before family arrives on the 24th.<\/span><span>Your notes say walls only. The quote lists ceilings as not included.<\/span><span>Past customer from June 2025. Their exterior colors and crew lead are already on file.<\/span><\/span>"]], "result": "<div class=\"ew-est-head\"><span>Customer quote ready to send<\/span><b>Laura &amp; Ben Whitfield<\/b><small>318 W Hollin St, Zionsville<\/small><\/div><ul class=\"est-spec-list\"><li>Move and cover furniture, mask floors, patch nail pops in the dining room<\/li><li>2 coats matte warm white on 1,600 sq ft of wall: living room, dining room, hallway, and the 18 ft entryway<\/li><li>210 ft of baseboard and 6 door frames in semi-gloss white<\/li><\/ul><p class=\"ew-opt\"><b>Not included:<\/b> Ceilings<\/p><div class=\"ew-total\"><span>Customer Price<\/span><b>$5,200<\/b><\/div><p class=\"ew-own-lbl\">Owner-only margin check (hidden from customer)<\/p><div class=\"ew-own\" aria-label=\"Owner-only job numbers\"><span><b>46<\/b> crew hours<\/span><span><b>$2,496<\/b> direct cost<\/span><span><b>$2,704<\/b> kept (52.0%)<\/span><\/div>", "crm": "whitfield", "who": "Laura & Ben Whitfield", "price": "$5,200", "hrs": 46}};
+  /* Estimate Writer: written walkthrough notes -> worked estimate (3 recorded runs, Option A Show it on load) */
+  const EW_JOBS = {"ext": {"notes": "4812 N Wrenfield, the Hendersons. 2-story cedar siding, about 2,850 sq ft. Heavy peeling on the south and west sides, the rest is solid. 2 south window sills feel soft, need to check them. 18 wood windows, frames and sills only, the sashes were done last year. Soffits, fascia, front porch columns &amp; trim, and gutters, about 310 ft. They want Alabaster on the body, Duration satin, 2 coats. Shutters and brick porch steps stay as they are. Flat yard, easy ladder access all the way around. They want it done in May.", "steps": [["Hours, crew and gear match", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Wash, mask and set up<\/i><b>8 hrs<\/b><\/span><span class=\"ew-row\"><i>Scrape, sand and spot-prime<small>conservative full-house allowance across 2,850 sq ft (heaviest peeling south and west) at 130 sq ft/hr<\/small><\/i><b>22 hrs<\/b><\/span><span class=\"ew-row\"><i>Caulk and fill<\/i><b>6 hrs<\/b><\/span><span class=\"ew-row\"><i>Siding, 2 coats, sprayed and back-brushed<small>2,850 &times; 2 &divide; 220 sq ft an hour<\/small><\/i><b>26 hrs<\/b><\/span><span class=\"ew-row\"><i>Soffits, fascia, porch columns &amp; gutters<small>310 ft &divide; 31 ft an hour<\/small><\/i><b>10 hrs<\/b><\/span><span class=\"ew-row\"><i>18 window frames and sound sills<small>avg. 45 min across included frames &amp; sound sills (2 soft sills priced as option)<\/small><\/i><b>14 hrs<\/b><\/span><span class=\"ew-row\"><i>Cleanup and final walk<\/i><b>4 hrs<\/b><\/span><span class=\"ew-row ew-sum\"><i>Total painter-hours &middot; 3 painters, about 4 days<\/i><b>90 hrs<\/b><\/span><\/span><span class=\"ew-gear\"><b>Gear needed:<\/b> 24 ft and 32 ft extension ladders, Graco 495 airless sprayer, moisture meter (no lift needed)<\/span>"], ["Paint", "<span class=\"ew-line\">Body: 2,850 &times; 2 &divide; 300 sq ft a gallon on dry cedar = 19 gal. Trim, soffits, porch columns, gutters and window frames: 4 gal. Oil primer for bare wood: 3 gal.<\/span><span class=\"ew-rows\"><span class=\"ew-row\"><i>23 gal finish<\/i><b>$1,564<\/b><\/span><span class=\"ew-row\"><i>3 gal oil primer<\/i><b>$144<\/b><\/span><span class=\"ew-row\"><i>caulk, tape, plastic, blades<\/i><b>$138<\/b><\/span><span class=\"ew-row ew-sum\"><i>Paint and supplies<\/i><b>$1,846<\/b><\/span><\/span>"], ["Cost and price, by your rules", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Labor, 90 hrs &times; $42<\/i><b>$3,780<\/b><\/span><span class=\"ew-row\"><i>Paint and supplies<\/i><b>$1,846<\/b><\/span><span class=\"ew-row\"><i>Direct cost<\/i><b>$5,626<\/b><\/span><span class=\"ew-row\"><i>You keep before overhead<\/i><b>$6,074<\/b><\/span><span class=\"ew-row ew-sum\"><i>Price at your 52% target margin, to the nearest&nbsp;$50<\/i><b>$11,700<\/b><\/span><\/span>"]], "result": "<div class=\"ew-result\"><div class=\"ew-est-head\"><span class=\"ew-cust-badge\">Customer copy &middot; no rates or margin shown<\/span><b>David &amp; Sarah Henderson<\/b><small>4812 N Wrenfield St, Indianapolis<\/small><\/div><ul class=\"est-spec-list\"><li>Wash, scrape, and sand peeling areas, then spot-prime exposed bare wood with oil-based primer (south and west sides are the heaviest)<\/li><li>2 coats Sherwin-Williams Duration Exterior Satin, SW 7008 Alabaster, on 2,850 sq ft of cedar siding<\/li><li>Soffits, fascia, front porch columns &amp; trim, gutters, and 18 window frames and sound sills (2 soft south sills inspected separately)<\/li><\/ul><p class=\"ew-opt\"><b>Not included:<\/b> Shutters, window sashes, and unpainted porch steps/masonry<\/p><p class=\"ew-opt\"><b>Option:<\/b> Replace soft window sills: $185 each<\/p><div class=\"ew-total\"><span>Customer Price<\/span><b>$11,700<\/b><\/div><\/div><div class=\"ew-own-wrap\"><p class=\"ew-own-lbl\">Owner-only margin check (hidden from customer)<\/p><div class=\"ew-own\" aria-label=\"Owner-only job numbers\"><span><b>90<\/b> total painter-hours<\/span><span><b>$5,626<\/b> direct cost<\/span><span><b>$6,074<\/b> kept (51.9%)<\/span><\/div><p class=\"ew-own-lbl\" style=\"margin-top:6px\">Before you send it<\/p><div class=\"ew-flags\"><span>The 2 soft south sills are not in the price. Added as an option at $185 each if probing says replace.<\/span><span>Your notes don&rsquo;t list the year the house was built. If it&rsquo;s before 1978, lead-safe prep adds hours. Ask the Hendersons before this goes out.<\/span><span>Shutters, sashes, and unpainted porch steps are out. The quote says so in writing, so nobody expects them on the last day.<\/span><\/div><\/div>", "crm": "henderson", "who": "David & Sarah Henderson", "price": "$11,700", "hrs": 90}, "com": {"notes": "Keystone Dental, 8820 Pellridge Crossing, Suite 210. Walked it with Greg Ortiz, the building manager. About 8,400 sq ft of wall: hallways, lobby, 9 exam rooms, offices. 9 ft ceilings, no lift needed. Walls only, 2 coats of scuff-resistant eggshell. Repose Gray in hallways and offices, Extra White in the exam rooms, navy accent wall in the lobby. 22 metal door frames in direct-to-metal semi-gloss. Has to happen Friday 6 PM to Sunday 4 PM. Patients are back Monday at 7 AM and there can&rsquo;t be any paint smell. Dental chairs and wall gear stay put, we mask around them. The building wants our insurance certificate before they hand over keys.", "steps": [["Hours, crew and gear match", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Protect floors, mask chairs and wall gear<\/i><b>12 hrs<\/b><\/span><span class=\"ew-row\"><i>Patch and spot-prime<\/i><b>10 hrs<\/b><\/span><span class=\"ew-row\"><i>Walls, 2 coats<small>8,400 &times; 2 &divide; 175 sq ft an hour, your furnished-office rate<\/small><\/i><b>96 hrs<\/b><\/span><span class=\"ew-row\"><i>22 metal door frames<small>22 &times; 30 min<\/small><\/i><b>11 hrs<\/b><\/span><span class=\"ew-row\"><i>Reset rooms and clean<\/i><b>9 hrs<\/b><\/span><span class=\"ew-row ew-sum\"><i>Total painter-hours &middot; 6 painters, 23 hours each: Friday 5, Saturday 11, Sunday 7<\/i><b>138 hrs<\/b><\/span><\/span><span class=\"ew-gear\"><b>Gear needed:<\/b> 6-painter weekend crew, step ladders, floor runners, plastic containment (9 ft ceilings, no lift)<\/span>"], ["Paint", "<span class=\"ew-line\">Walls: 8,400 &times; 2 &divide; 400 sq ft a gallon = 42 gal Scuff Tuff eggshell. Door frames: 2 gal direct-to-metal semi-gloss.<\/span><span class=\"ew-rows\"><span class=\"ew-row\"><i>42 gal wall finish<\/i><b>$1,932<\/b><\/span><span class=\"ew-row\"><i>2 gal direct-to-metal semi-gloss<\/i><b>$116<\/b><\/span><span class=\"ew-row\"><i>floor protection, plastic, tape<\/i><b>$160<\/b><\/span><span class=\"ew-row ew-sum\"><i>Paint and supplies<\/i><b>$2,208<\/b><\/span><\/span>"], ["Cost and price, by your rules", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Labor, 138 hrs &times; $48 at your night and weekend rate<\/i><b>$6,624<\/b><\/span><span class=\"ew-row\"><i>Paint and supplies<\/i><b>$2,208<\/b><\/span><span class=\"ew-row\"><i>Direct cost<\/i><b>$8,832<\/b><\/span><span class=\"ew-row\"><i>You keep before overhead<\/i><b>$9,568<\/b><\/span><span class=\"ew-row ew-sum\"><i>Price at your 52% target margin, to the nearest&nbsp;$50<\/i><b>$18,400<\/b><\/span><\/span>"]], "result": "<div class=\"ew-result\"><div class=\"ew-est-head\"><span class=\"ew-cust-badge\">Customer copy &middot; no rates or margin shown<\/span><b>Keystone Dental Group<\/b><small>8820 Pellridge Crossing, Suite 210, Indianapolis<\/small><\/div><ul class=\"est-spec-list\"><li>Protect floors and mask around dental chairs and wall gear in 9 exam rooms<\/li><li>2 coats Sherwin-Williams Scuff Tuff eggshell on 8,400 sq ft of wall: SW 7015 Repose Gray, SW 7006 Extra White, navy lobby accent<\/li><li>22 metal door frames in Pro Industrial direct-to-metal semi-gloss<\/li><li>Work runs Friday 6 PM to Sunday 4 PM. Office is reset and odor-free for Monday 7 AM<\/li><\/ul><p class=\"ew-opt\"><b>Not included:<\/b> Ceilings, doors, and cabinets<\/p><div class=\"ew-total\"><span>Customer Price<\/span><b>$18,400<\/b><\/div><\/div><div class=\"ew-own-wrap\"><p class=\"ew-own-lbl\">Owner-only margin check (hidden from customer)<\/p><div class=\"ew-own\" aria-label=\"Owner-only job numbers\"><span><b>138<\/b> total painter-hours<\/span><span><b>$8,832<\/b> direct cost<\/span><span><b>$9,568<\/b> kept (52.0%)<\/span><\/div><p class=\"ew-own-lbl\" style=\"margin-top:6px\">Before you send it<\/p><div class=\"ew-flags\"><span>138 hours will not fit in a weekend with 4 painters (4 &times; 23 = 92). This job takes 6 painters.<\/span><span>Final coat has to be on by Sunday noon, with rooms reset and clean by 2 PM, so the office airs out before Monday 7 AM. Ask the building to leave the fans running all weekend.<\/span><span>Send the insurance certificate to Greg Ortiz with the quote. No certificate, no keys.<\/span><\/div><\/div>", "crm": "dental-office", "who": "Keystone Dental Group", "price": "$18,400", "hrs": 138}, "int": {"notes": "The Whitfields, 318 W Hollin St, Zionsville. We painted their exterior in June 2025. Main floor: living room, dining room, hallway and the 2-story entryway, about 1,600 sq ft of wall. Walls only, a warm white, matte, 2 coats. Baseboards about 210 ft and 6 door frames in semi-gloss white. A few nail pops in the dining room. Entryway is 18 ft high, need the plank and the tall ladder. They want it done in January, family is visiting on the 24th.", "steps": [["Hours, crew and gear match", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Move furniture, mask and cover floors<\/i><b>5 hrs<\/b><\/span><span class=\"ew-row\"><i>Patch nail pops and sand<\/i><b>4 hrs<\/b><\/span><span class=\"ew-row\"><i>Walls, 2 coats<small>1,600 &times; 2 &divide; 160 sq ft an hour<\/small><\/i><b>20 hrs<\/b><\/span><span class=\"ew-row\"><i>High entryway work, plank and tall ladder<\/i><b>6 hrs<\/b><\/span><span class=\"ew-row\"><i>210 ft of baseboard and 6 door frames<\/i><b>8 hrs<\/b><\/span><span class=\"ew-row\"><i>Cleanup and walkthrough<\/i><b>3 hrs<\/b><\/span><span class=\"ew-row ew-sum\"><i>Total painter-hours &middot; 2 painters, 3 days<\/i><b>46 hrs<\/b><\/span><\/span><span class=\"ew-gear\"><b>Gear needed:<\/b> 18 ft entryway plank, tall extension ladder, canvas drop cloths, fine-finish trim setup<\/span>"], ["Paint", "<span class=\"ew-line\">Walls: 1,600 &times; 2 &divide; 400 sq ft a gallon = 8 gal matte. Trim: 1 gal semi-gloss.<\/span><span class=\"ew-rows\"><span class=\"ew-row\"><i>8 gal wall finish<\/i><b>$416<\/b><\/span><span class=\"ew-row\"><i>1 gal semi-gloss<\/i><b>$62<\/b><\/span><span class=\"ew-row\"><i>patch, tape, plastic<\/i><b>$86<\/b><\/span><span class=\"ew-row ew-sum\"><i>Paint and supplies<\/i><b>$564<\/b><\/span><\/span>"], ["Cost and price, by your rules", "<span class=\"ew-rows\"><span class=\"ew-row\"><i>Labor, 46 hrs &times; $42<\/i><b>$1,932<\/b><\/span><span class=\"ew-row\"><i>Paint and supplies<\/i><b>$564<\/b><\/span><span class=\"ew-row\"><i>Direct cost<\/i><b>$2,496<\/b><\/span><span class=\"ew-row\"><i>You keep before overhead<\/i><b>$2,704<\/b><\/span><span class=\"ew-row ew-sum\"><i>Price at your 52% target margin, to the nearest&nbsp;$50<\/i><b>$5,200<\/b><\/span><\/span>"]], "result": "<div class=\"ew-result\"><div class=\"ew-est-head\"><span class=\"ew-cust-badge\">Customer copy &middot; no rates or margin shown<\/span><b>Laura &amp; Ben Whitfield<\/b><small>318 W Hollin St, Zionsville<\/small><\/div><ul class=\"est-spec-list\"><li>Move and cover furniture, mask floors, patch nail pops in the dining room<\/li><li>2 coats matte warm white on 1,600 sq ft of wall: living room, dining room, hallway, and the 18 ft entryway<\/li><li>210 ft of baseboard and 6 door frames in semi-gloss white<\/li><\/ul><p class=\"ew-opt\"><b>Not included:<\/b> Ceilings<\/p><div class=\"ew-total\"><span>Customer Price<\/span><b>$5,200<\/b><\/div><\/div><div class=\"ew-own-wrap\"><p class=\"ew-own-lbl\">Owner-only margin check (hidden from customer)<\/p><div class=\"ew-own\" aria-label=\"Owner-only job numbers\"><span><b>46<\/b> total painter-hours<\/span><span><b>$2,496<\/b> direct cost<\/span><span><b>$2,704<\/b> kept (52.0%)<\/span><\/div><p class=\"ew-own-lbl\" style=\"margin-top:6px\">Before you send it<\/p><div class=\"ew-flags\"><span>Starting by Tuesday, January 19 finishes before family arrives on the 24th.<\/span><span>Your notes say walls only. The quote lists ceilings as not included.<\/span><span>Past customer from June 2025. Their exterior colors and crew lead are already on file.<\/span><\/div><\/div>", "crm": "whitfield", "who": "Laura & Ben Whitfield", "price": "$5,200", "hrs": 46}};
   function bindEstWriters(root) {
     (root || document).querySelectorAll('[data-est-writer]').forEach(box => {
       if (box.dataset.ewBound === '1') return;
@@ -364,34 +300,61 @@
       const q = s => box.querySelector(s);
       const notesEl = q('[data-out="ew-notes"]'), stepsEl = q('[data-out="ew-steps"]'), resEl = q('[data-out="ew-result"]');
       const runBtn = q('[data-ew-run]'), stat = q('[data-out="ew-status"]'), saveBtn = q('[data-ew-save]'), saveStat = q('[data-out="ew-save-status"]');
-      let key = 'ext', timers = [], ran = false;
+      const progBar = q('.ew-progress-bar');
+      let key = 'ext', timers = [], initDone = false;
       const clear = () => { timers.forEach(clearTimeout); timers = []; };
-      function load(k) {
+      const setProg = u => { if (progBar) progBar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, u)).toFixed(3) + ')'; };
+      function load(k, animateSwap) {
         clear();
         key = EW_JOBS[k] ? k : 'ext';
         const j = EW_JOBS[key];
         box.querySelectorAll('[data-ew-pick]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ewPick === key)));
         notesEl.innerHTML = j.notes;
-        stepsEl.innerHTML = j.steps.map(s => '<li><b>' + s[0] + '</b> ' + s[1] + '</li>').join('');
+        if (animateSwap && snowActive()) {
+          notesEl.classList.remove('is-swap');
+          void notesEl.offsetWidth;
+          notesEl.classList.add('is-swap');
+        }
+        stepsEl.innerHTML = j.steps.map(s => '<li class="on"><b>' + s[0] + '</b> ' + s[1] + '</li>').join('');
         resEl.innerHTML = j.result;
         if (saveStat) saveStat.textContent = '';
         if (saveBtn) saveBtn.hidden = !(j.crm && CRM_RECORDS[j.crm]);
       }
       function run() {
         clear();
-        ran = true;
         const items = [...stepsEl.children];
-        if (reduce.matches) { box.dataset.state = 'done'; items.forEach(li => li.classList.add('on')); if (stat) stat.textContent = ''; return; }
+        if (reduce.matches || !snowActive()) {
+          box.dataset.state = 'done';
+          items.forEach(li => { li.classList.add('on'); li.classList.remove('is-cur'); });
+          setProg(1);
+          if (stat) stat.textContent = '';
+          return;
+        }
         box.dataset.state = 'run';
-        items.forEach(li => li.classList.remove('on'));
+        items.forEach(li => { li.classList.remove('on'); li.classList.remove('is-cur'); });
+        setProg(0.12);
         if (stat) stat.textContent = 'Reading the notes…';
         items.forEach((li, i) => timers.push(setTimeout(() => {
-          li.classList.add('on');
+          items.forEach(x => x.classList.remove('is-cur'));
+          li.classList.add('on', 'is-cur');
+          setProg(0.24 + ((i + 1) / items.length) * 0.68);
           if (stat) stat.textContent = i < items.length - 1 ? 'Checking crews, gear and rates…' : 'Checking what is missing…';
-        }, 650 + i * 900)));
-        timers.push(setTimeout(() => { box.dataset.state = 'done'; if (stat) stat.textContent = ''; if (runBtn) runBtn.textContent = 'Run it again'; }, 650 + items.length * 900));
+        }, 250 + i * 420)));
+        timers.push(setTimeout(() => {
+          items.forEach(x => x.classList.remove('is-cur'));
+          setProg(1);
+          box.dataset.state = 'done';
+          if (stat) stat.textContent = '';
+          if (runBtn) runBtn.textContent = 'Run it again';
+          const tot = resEl.querySelector('.ew-total b');
+          if (tot && snowActive()) {
+            tot.classList.remove('is-tick');
+            void tot.offsetWidth;
+            tot.classList.add('is-tick');
+          }
+        }, 250 + items.length * 420 + 220));
       }
-      box.querySelectorAll('[data-ew-pick]').forEach(b => b.addEventListener('click', () => { load(b.dataset.ewPick); run(); }));
+      box.querySelectorAll('[data-ew-pick]').forEach(b => b.addEventListener('click', () => { load(b.dataset.ewPick, initDone); run(); }));
       if (runBtn) runBtn.addEventListener('click', () => {
         run();
         const w = q('.ew-work');
@@ -402,10 +365,11 @@
         if (!rec) return;
         applyEstimateToRecord(j.crm, j.price, j.hrs);
         syncAllCrmWidgets(j.crm);
-        if (saveStat) saveStat.textContent = j.price + ' estimate saved under ' + j.who + ' in the Painting CRM' + (document.querySelector('[data-crm-demo]') ? ' below.' : '.');
+        if (saveStat) saveStat.textContent = j.price + ' estimate saved under ' + j.who + ' in the Contractor CRM' + (document.querySelector('[data-crm-demo]') ? ' below.' : '.');
       });
-      load('ext');
+      load('ext', false);
       box.dataset.state = 'done';
+      initDone = true;
     });
   }
 
@@ -433,7 +397,7 @@
             h.logged = true;
             if (!h.badge) h.badge = 'New lead · Logged with 3 photos';
             syncAllCrmWidgets('henderson');
-            if (slotEl) slotEl.textContent = '4812 N Wrenfield St and its 3 photos are saved under David & Sarah Henderson in the Painting CRM' + where();
+            if (slotEl) slotEl.textContent = '4812 N Wrenfield St and its 3 photos are saved under David & Sarah Henderson in the Contractor CRM' + where();
           } else {
             h.slot = s;
             h.walk = 'Confirmed ' + s;
@@ -441,7 +405,7 @@
             h.badge = 'Walkthrough ' + s;
             if (walkEl) walkEl.textContent = 'Confirmed ' + s + ' · Saved to the Henderson record';
             syncAllCrmWidgets('henderson');
-            if (slotEl) slotEl.textContent = 'David & Sarah Henderson now show Walkthrough ' + s + ' in the Painting CRM' + where();
+            if (slotEl) slotEl.textContent = 'David & Sarah Henderson now show Walkthrough ' + s + ' in the Contractor CRM' + where();
           }
         });
       });
@@ -932,13 +896,47 @@
     beats.forEach(el => io.observe(el));
   }
 
+  /* Unified GPU-only below-the-fold reveal engine (never hides above-fold LCP, fail-safe on reduced-motion/snow-off). */
+  function initRevealEngine() {
+    if (reduce.matches || !snowActive() || !('IntersectionObserver' in window)) return;
+    const targets = $$('[data-reveal]');
+    if (!targets.length) return;
+    const cutoff = innerHeight * 0.94;
+    const armed = [];
+    for (const el of targets) {
+      const r = el.getBoundingClientRect();
+      if (r.top < cutoff) continue;
+      el.dataset.revealArm = '1';
+      armed.push(el);
+    }
+    if (!armed.length) return;
+    const reveal = el => {
+      if (el.classList.contains('is-in')) return;
+      el.classList.add('is-anim');
+      requestAnimationFrame(() => el.classList.add('is-in'));
+      const done = () => { el.classList.remove('is-anim'); el.removeEventListener('transitionend', done); };
+      el.addEventListener('transitionend', done, { once: true });
+      setTimeout(done, 650);
+    };
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        reveal(e.target);
+        io.unobserve(e.target);
+      }
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    armed.forEach(el => io.observe(el));
+  }
+
   /* Weather + connected interactive right-hand honeycomb (collapse & vertical scrub). */
   const canvas = $('#sky'), comb = $('#comb'), col = $('#main');
-  let lastScrollTop = scrollY, lastGradU = NaN, lastGradTheme = '';
+  let lastScrollTop = scrollY, lastGradU = NaN, lastGradTheme = '', scrollEndT = 0;
   let hit = null, res = null, scrubPill = null;
   let textRects = [], textRectsAt = 0;
 
+  /* Fix F2: only walk DOM text rects when Prism Crystal or Snow Angel is actively traversing text. */
   function getTextRects() {
+    if (!snow || !snow.state || !(snow.state.angel || snow.state.crystal)) return [];
     const now = performance.now();
     if (textRectsAt && now - textRectsAt < 160) return textRects;
     const cr = canvas.getBoundingClientRect();
@@ -1141,7 +1139,8 @@
     const sc = ensureCache(), top = scrollY;
     const moved = !Number.isFinite(lastScrollTop) || Math.abs(top - lastScrollTop) >= .5;
     if (moved) {
-      textRectsAt = 0;
+      clearTimeout(scrollEndT);
+      scrollEndT = setTimeout(() => { textRectsAt = 0; }, 150);
       if (snow && snowActive() && typeof snow.onScroll === 'function') snow.onScroll(top - lastScrollTop);
       lastScrollTop = top;
     }
@@ -1194,15 +1193,37 @@
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '300px 0px' });
     io.observe(fig);
   }
-  const after = () => { idle(start, { timeout: 150 }); explainer(); initLightBeats(); syncTone(true); };
+  /* Desktop cursor-reactive satin specular tracking (rAF-coalesced, compositor-only). */
+  function initSpecularRims() {
+    if (reduce.matches || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const els = $$('.home-sleek .hs-card, .swatch-chip, .sf-spec');
+    els.forEach(el => {
+      if (el.dataset.specBound === '1') return;
+      el.dataset.specBound = '1';
+      let spRaf = 0, lx = 0, ly = 0;
+      el.addEventListener('pointermove', e => {
+        if (!snowActive()) return;
+        lx = e.clientX; ly = e.clientY;
+        if (spRaf) return;
+        spRaf = requestAnimationFrame(() => {
+          spRaf = 0;
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', (lx - r.left).toFixed(1) + 'px');
+          el.style.setProperty('--my', (ly - r.top).toFixed(1) + 'px');
+        });
+      }, { passive: true });
+    });
+  }
+
+  const after = () => { idle(start, { timeout: 150 }); explainer(); initRevealEngine(); initLightBeats(); initSpecularRims(); syncTone(true); };
   if (document.readyState === 'complete') after(); else addEventListener('load', after);
 
   window.SnowfieldSky = {
-    getToneGradient: () => TONE_GRADIENT,
+    getToneGradient: () => null,
     setSurface,
     setGradientMode,
     setSnowDensity,
     trigger: triggerSky,
-    get state() { return { theme: R.dataset.theme, gradOn, snowOn: snowActive(), density, skyMode, snow: snow ? snow.state : null }; }
+    get state() { return { theme: R.dataset.theme, gradOn: false, snowOn: snowActive(), density, skyMode, snow: snow ? snow.state : null }; }
   };
 })();
